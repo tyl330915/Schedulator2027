@@ -1,0 +1,184 @@
+/* Faculty page — page-specific rules only (shared styles live in base.css). */
+#topTitle {
+    display: flex;
+    margin-left: 30px;
+    font-size: clamp(16px, 1.5vw, 24px);
+    font-weight: bold;
+}
+
+#dataContainer {
+    flex: 1;
+}
+
+.container {
+    display: flex;
+    margin-top: 10px;
+    margin-left: 30px;
+    margin-right: 30px;
+}
+
+.left-divs {
+    display: flex;
+    font-size: clamp(14px, 1.2vw, 20px);
+    font-weight: bold;
+}
+
+/* Page-specific button colors */
+.button {
+    background-color: var(--accent);
+    color: var(--accent-fg);
+}
+
+.saveButton {
+    background-color: var(--accent);
+    color: var(--accent-fg);
+    border-radius: 7px;
+}
+
+.confirmButton {
+    background-color: var(--success);
+    color: white;
+    border-radius: 7px;
+    font-size: clamp(14px, 1.22vw, 20px);
+    padding-left: 20px;
+    padding-right: 20px;
+}
+
+.cancelButton {
+    background-color: red;
+    color: white;
+    border-radius: 7px;
+    font-size: clamp(14px, 1.2vw, 20px);
+    margin-left: 100px;
+    padding-left: 20px;
+    padding-right: 20px;
+}
+
+.vertical {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.horizontal {
+    display: flex;
+    flex-direction: row;
+    margin-left: 20px;
+    font-size: medium;
+}
+
+table {
+    width: 80%;
+    margin: auto;
+}
+
+tr {
+    height: 20px;
+}
+
+#faculty-form label,
+#faculty-form input,
+#faculty-form select,
+#faculty-form button {
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 10px;
+}
+
+#heading,
+.container {
+    display: flex;
+}
+
+.leftBox,
+.rightBox {
+    border: 1pt solid var(--text);
+}
+
+.leftBox {
+    flex: 0 0 70%;
+}
+
+.rightBox {
+    flex: 0 0 30%;
+}
+
+.invisible {
+    display: none;
+}
+
+#deleteSelectDiv {
+    display: none;
+}
+
+#buttonDiv {
+    display: flex;
+    margin-bottom: 20px;
+    margin-top: 10px;
+    justify-content: center;
+    align-items: center;
+}
+
+#buttonDiv button {
+    margin: 0 20px;
+    background-color: var(--accent);
+    color: var(--accent-fg);
+    font-size: clamp(13px, 1.1vw, 18px);
+}
+
+.box1,
+.box2 {
+    flex: 1;
+}
+
+#avail {
+    width: 70%;
+    margin-left: 20%;
+    text-align: center;
+    color: rgb(85, 67, 246);
+    display: flex;
+    justify-content: center;
+}
+
+#available {
+    display: flex;
+    width: 500px;
+    font-size: clamp(14px, 1.2vw, 20px);
+    font-weight: bold;
+}
+
+#makeAllAvailable {
+    margin-left: 70%;
+    background-color: var(--accent);
+}
+
+#facDeleteSelect {
+    font-size: clamp(14px, 1.2vw, 20px);
+}
+
+#deleteModal,
+#loadModal {
+    height: 250px;
+}
+
+#addModal {
+    width: 300px;
+    text-align: center;
+}
+
+select {
+    font-size: clamp(14px, 1.2vw, 20px);
+}
+
+input {
+    font-size: clamp(14px, 1.2vw, 20px);
+}
+
+#status {
+    font-size: clamp(14px, 1.2vw, 20px);
+    width: 100px;
+}
+
+#preferably {
+    font-size: clamp(9px, 0.7vw, 13px);
+}

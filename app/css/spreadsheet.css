@@ -1,0 +1,48 @@
+/* Spreadsheet page — page-specific rules only (shared styles live in base.css). */
+#objTable {
+    width: 95%;
+    margin: auto;
+    border: 1px solid;
+}
+
+#objTable th {
+    font-size: clamp(9px, 0.7vw, 13px);
+    border: 1px solid var(--table-border);
+    text-align: center;
+}
+
+#objTable td {
+    border: 1px solid var(--table-border);
+    text-align: left;
+    font-size: clamp(10px, 0.8vw, 14px);
+}
+
+#objTable td:nth-child(1) { width: 3%; }
+#objTable td:nth-child(2) { width: 8%; }
+#objTable td:nth-child(3) { width: 15%; }
+#objTable td:nth-child(4) { width: 3%; }
+#objTable td:nth-child(5) { width: 2%; }
+#objTable td:nth-child(6) { width: 3%; }
+#objTable td:nth-child(7) { width: 6%; }
+#objTable td:nth-child(8) { width: 6%; }
+#objTable td:nth-child(9) { width: 5%; }
+#objTable td:nth-child(10) { width: 5%; }
+#objTable td:nth-child(11) { width: 5%; }
+#objTable td:nth-child(12) { width: 14%; }
+#objTable td:nth-child(13) { width: 4%; }
+#objTable td:nth-child(14) { width: 4%; }
+
+/* Zebra override (base defaults to the light-yellow zebra) */
+tr:nth-child(even) {
+    background-color: rgb(179, 246, 172);
+}
+
+[data-theme="dark"] tr:nth-child(even) {
+    background-color: #23391f;
+}
+
+.button {
+    background-color: var(--accent);
+    color: #141412;
+    font-size: 12pt;
+}

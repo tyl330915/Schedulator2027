@@ -1,0 +1,334 @@
+/* Backup page — page-specific rules only (shared styles live in base.css). */
+
+/* ---------- Page shell ---------- */
+.backup-page {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+}
+
+.page-title {
+    text-align: center;
+    font-size: clamp(20px, 2vw, 28px);
+    margin: 8px 0 6px;
+    color: var(--text);
+}
+
+.page-intro {
+    text-align: center;
+    color: var(--muted);
+    font-size: clamp(13px, 1vw, 15px);
+    max-width: 620px;
+    margin: 0 auto 30px;
+    line-height: 1.6;
+}
+
+/* ---------- Action cards ---------- */
+.card-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+    align-items: stretch;
+}
+
+.card {
+    flex: 1 1 340px;
+    max-width: 460px;
+    background-color: var(--panel-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 26px 28px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.card-csv,
+.card-wide,
+.card-full {
+    flex: 1 1 100%;
+    max-width: none;
+}
+
+.card-wide {
+    margin-bottom: 20px;
+}
+
+.card-csv {
+    margin-top: 20px;
+}
+
+/* ---------- Auto-backup list ---------- */
+.auto-backup-list {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 0;
+}
+
+.auto-backup-list:empty {
+    display: none;
+}
+
+.auto-backup-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 14px;
+    background-color: var(--bg-soft);
+    font-size: 14px;
+    text-align: left;
+}
+
+.auto-backup-stamp {
+    font-weight: 600;
+    color: var(--text);
+    font-family: Consolas, "Courier New", monospace;
+}
+
+.auto-backup-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.auto-backup-actions .button {
+    padding: 6px 12px;
+    font-size: 13px;
+}
+
+.auto-backup-empty {
+    color: var(--muted);
+    font-size: 14px;
+    padding: 6px 0;
+}
+
+.auto-backup-empty .button {
+    display: block;
+    margin: 12px auto 4px;
+}
+
+.danger-button,
+.backup-page .button.danger-button {
+    background-color: var(--danger);
+    color: #fff;
+}
+
+.backup-page .button.danger-button:hover {
+    background-color: var(--danger-hover);
+}
+
+/* ---------- Restore dialog ---------- */
+.restore-hint,
+.restore-or {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 0 0 12px;
+}
+
+#restoreBackupList {
+    text-align: left;
+    margin-bottom: 12px;
+}
+
+#restoreBackupList label {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background-color: var(--bg-soft);
+    cursor: pointer;
+    font-size: 14px;
+}
+
+#restoreBackupList label:hover {
+    border-color: var(--accent);
+}
+
+#restoreJsonFile {
+    margin-bottom: 12px;
+}
+
+.restore-message {
+    color: var(--danger);
+    font-weight: 600;
+    font-size: 14px;
+    min-height: 1.2em;
+    margin-bottom: 12px;
+}
+
+.card-emoji {
+    font-size: 30px;
+    line-height: 1;
+    margin-bottom: 8px;
+}
+
+.card h2 {
+    font-size: clamp(16px, 1.4vw, 20px);
+    margin: 0 0 10px;
+}
+
+.card p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0 0 18px;
+    flex: 1;
+}
+
+.card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+    margin-top: auto;
+}
+
+/* Page buttons: keep the amber brand accent, modernized sizing + soft hover. */
+.backup-page .button {
+    font-size: 14px;
+    padding: 10px 18px;
+    border-radius: 10px;
+    box-shadow: none;
+    border: 1px solid transparent;
+    transition: background-color 0.15s ease, transform 0.05s ease;
+}
+
+.backup-page .button:hover {
+    background-color: var(--accent-hover);
+}
+
+.backup-page .button:active {
+    transform: translateY(1px);
+}
+
+/* ---------- "New!" badge ---------- */
+.new {
+    display: inline-block;
+    background-color: var(--accent);
+    color: var(--accent-fg);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 20px;
+    line-height: 1.5;
+}
+
+/* ---------- Modals (kept as fixed overlays to match backup.js call sites) ---------- */
+dialog {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    border: none;
+    background-color: rgba(0, 0, 0, 0.45);
+    filter: none;
+    overflow: auto;
+    padding: 0;
+    margin: 0;
+}
+
+dialog::backdrop {
+    display: none;
+}
+
+#modalContent {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: var(--panel-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    padding: 32px 36px;
+    width: min(600px, 92vw);
+    max-height: 86vh;
+    overflow-y: auto;
+    text-align: center;
+    font-size: 15px;
+    color: var(--text);
+}
+
+#dialogboxhead h1 {
+    font-size: clamp(18px, 1.6vw, 24px);
+    margin: 0 0 14px;
+}
+
+#dialogboxbody,
+#dropdowns,
+#uploadDiv {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    align-items: center;
+}
+
+#dialogboxfoot {
+    color: var(--danger);
+    font-weight: 600;
+    padding-top: 18px;
+    font-size: 14px;
+}
+
+#dialogMessage {
+    font-size: 15px;
+    color: var(--danger);
+    font-weight: 600;
+    margin-top: 12px;
+}
+
+/* File inputs: neutral outlined control instead of an amber button. */
+input[type="file"] {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background-color: var(--bg-soft);
+    color: var(--text);
+    padding: 8px 12px;
+    font-size: 14px;
+    cursor: pointer;
+    max-width: 100%;
+}
+
+input[type="file"]::file-selector-button {
+    border: none;
+    border-radius: 8px;
+    background-color: var(--accent);
+    color: var(--accent-fg);
+    padding: 6px 12px;
+    margin-right: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+#dropdowns select {
+    font-size: 15px;
+    margin-bottom: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background-color: var(--input-bg);
+    color: var(--input-fg);
+}
+
+/* Content that follows the main cards: no leftover floating tables. */
+#facTable,
+#CFCTable,
+#filecontents {
+    display: none;
+}

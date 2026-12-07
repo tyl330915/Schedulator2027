@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+
+<script src="./app/js/localforage.js" type="text/javascript" charset="utf-8"></script>
+<script src="./app/js/schema.js" type="text/javascript" charset="utf-8"></script>
+<script src="./app/js/theme.js" type="text/javascript" charset="utf-8"></script>
+<script type="text/javascript" src="./app/js/currentStorage.js"></script>
+
+<link rel="stylesheet" type="text/css" href="./app/css/base.css">
+<link rel="stylesheet" type="text/css" href="./app/css/home.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+
+<head>
+    <title>Schedulator</title>
+</head>
+
+<body>
+    <button id="themeToggle" class="fixed" type="button" aria-label="Toggle light/dark mode"></button>
+
+    <div class="parent">
+
+        <div id="logo" class="center">
+            <img src="./app/css/schedyellow.png" id="logoImage" alt="Logo" class="center">
+            <h1>Schedulator</h1>
+            <h3 class="tooltip">v. 2027 A</h3>
+        </div>
+
+        <div id="currentSemester"></div>
+
+        <h2 class="center" style="margin-top: 30px">Select department, semester and year:</h2>
+
+        <div id="selectDiv">
+
+            <select id="department">
+                <option value="">Choose Department</option>
+                <option value="AAO">AAO</option>  
+                <option value="BUS">BUS</option>
+                <option value="CCM">CCM</option>  
+                <option value="COR">COR</option>
+                <option value="EHS">EHS</option>
+                <option value="ITS">ITS</option>
+            </select>
+
+            <select id="semester">
+                <option value="">Choose semester</option>
+                <option value="Fall">Fall</option>
+                <option value="Spring">Spring</option>
+                <option value="Summer">Summer</option>
+            </select>
+
+            <select id="year">
+                <option value="">Choose Year</option>
+                <option value="2025">2025</option>
+                <option value="2026">2026</option>
+                <option value="2027">2027</option>
+                <option value="2028">2028</option>
+                <option value="2029">2029</option>
+                <option value="2030">2030</option>
+            </select>
+
+            <button id="selectButton" class="button" onclick="storeData()">Select Semester</button>
+            <p></p>
+        </div>
+
+    </div>
+
+    <footer>
+        <p> &copy; 2018 - 2026 Jeff Haig </p>
+    </footer>
+
+    <script src="./app/js/index.js" type="text/javascript" charset="utf-8"></script>
+
+</body>
+
+</html>

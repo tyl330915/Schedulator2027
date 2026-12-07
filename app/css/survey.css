@@ -1,0 +1,66 @@
+/* Survey page — page-specific rules only (shared styles live in base.css). */
+table {
+    width: 70%;
+    margin: auto;
+}
+
+tr {
+    height: 20px;
+}
+
+.button {
+    background-color: var(--accent) !important;
+    color: var(--accent-fg);
+    font-size: clamp(12px, 1vw, 17px);
+}
+
+#loadCSVButton {
+    background: var(--accent);
+    color: var(--accent-fg);
+    font-size: clamp(12px, 1vw, 17px);
+}
+
+.body {
+    font-size: clamp(11px, 0.9vw, 15px);
+}
+
+#leftColumn {
+    font-size: clamp(11px, 0.9vw, 15px);
+}
+
+#rightColumn {
+    font-size: clamp(11px, 0.9vw, 15px);
+}
+
+#logo,
+#version,
+#mainGroup,
+#sch,
+#vDate,
+#editButtons,
+#tableDiv,
+#missing,
+#orphanPrefs,
+#numberMissing,
+#missingTitle {
+    display: inline-block;
+}
+
+#orphanPrefs,
+#missing {
+    color: red;
+    font-size: clamp(12px, 1vw, 17px);
+}
+
+#deleteModal,
+#loadModal {
+    height: 250px;
+}
+
+#missingDiv {
+    display: none;
+}
+
+select {
+    font-size: clamp(14px, 1.2vw, 20px);
+}

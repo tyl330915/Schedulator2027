@@ -1,0 +1,234 @@
+<!DOCTYPE html PUBLIC"-//W3C//DTD XHTML 1.0 Strict//EN" oncontextmenu="return false">
+
+<script src="../js/localforage.js" type="text/javascript" charset="utf-8"></script>
+<script src="../js/schema.js" type="text/javascript" charset="utf-8"></script>
+<script src="../js/theme.js" type="text/javascript" charset="utf-8"></script>
+<script type="text/javascript" src="../js/currentStorage.js"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+
+<head>
+    <meta charset="utf-8">
+    <link rel="stylesheet" type="text/css" href="../css/base.css">
+    <link rel="stylesheet" type="text/css" href="../css/navbar.css">
+    <link rel="stylesheet" type="text/css" href="../css/scheduleIndividuals.css">
+
+    <title>Schedule Individuals</title>
+</head>
+<header>
+
+    <div id="navMenu"></div>
+    <p></p>
+</header>
+
+<body>
+    <div class="row">
+        <h2>Schedule Individuals</h2>
+        <nav id="inputMenu" class="btn-group" role="group">
+            <a href="assignCourses.html"><button type="button" class="menuButton">Assign Classes</button></a>
+            <a href="scheduleIndividuals.html"><button type ="button" class="currentButton"> Individual Schedules</button></a>
+            <a href="weekGrid.html"><button type="button" class="menuButton">Week Grid</button></a>
+        </nav>
+    </div>
+
+
+
+
+    <div class="row">
+
+        <div class="column left">
+            <div class="row">
+                <div id="selectDiv" class="col-auto">
+                    <select id="facultySelect" onchange="displayFacPrefs()" selected="Select Faculty Name"></select>
+                </div>
+                <div id="fullOrPart"></div>
+
+
+
+                <div id="graphDiv" class="col-auto">
+                    <canvas id="chartContainer"></canvas>
+                </div>
+
+            </div>
+
+
+            <div id="unschedDiv" display="inline-block">Unscheduled Classes:
+                <div id="holdingPen" ondrop="unschedDrop(this, event)" ondragenter="return false" ondragover="return false" display="inline-block"></div>
+            </div>
+
+            <!--end table container-->
+            <div id="jsSingleGrid"></div>
+
+            <div id="notesContainer">
+                Notes:&nbsp;&nbsp;&nbsp;
+
+                <textarea type="text" id="notesText" onchange="saveNote(value)" placeholder="Type in this box. When you click away the notes will be saved.">
+    </textarea>
+            </div>
+        </div>
+
+
+
+        <div class="column right">
+
+            <div id="TYDiv">
+                <h5>This Semester's Courses:</h5>
+                <table id="TYTable"></table>
+            </div>
+
+            <p> </p>
+
+            <div id="nonClassroomDiv">
+                <h5>Non-Classroom Courses:</h5>
+                <table id="nonClassroomTable"></table>
+
+            </div>
+
+            <p></p>
+
+            <div>
+                <legend id="onTitle"></legend>
+                <table id="onlineTable"></table>
+            </div>
+
+            <p></p>
+
+            <div id="alertsDiv"></div>
+            <p></p>
+
+
+            <div id="preferencesDiv">
+                <div>
+                    <h5>Preferences:</h5>
+                </div>
+                <table id="facPrefs1">
+                    <!--Row 1-->
+
+                    <tr>
+                        <th>Why Unavailable:</th>
+                        <th>Would like to teach:</th>
+                        <th>Summer?</th>
+                        <th>Max back to back:</th>
+                    </tr>
+
+                    <!--Row 2-->
+
+                    <tr>
+                        <td id="unavailReasons" class="prefData" style="text-align: left; border: 1pt solid blue">Hello!</td>
+                        <td id="wouldLike" class="prefData" style="border: 1pt solid blue"></td>
+                        <!--td id="ftORpt" class="prefData" style="border: 1pt solid blue"></td-->
+                        <td id="summer" class="prefData" style="border: 1pt solid blue"></td>
+                        <td id="numBackToBack" class="prefData" style="border: 1pt solid blue"></td>
+                    </tr>
+
+                </table>
+
+                <table id="facPrefs2">
+
+                    <!--Row 3-->
+
+                    <tr>
+                        <th>FT Why Less than 4?</th>
+                        <!--th>PT: Courses last year:</th-->
+                        <th>PT: This year:</th>
+                        <th>FT: This year:</th>
+                        <th>Overload:</th>
+                    </tr>
+
+                    <!--Row 4-->
+
+                    <tr>
+                        <td id="splainin" class="prefData" style="text-align: left; border: 1pt solid blue"></td>
+                        <!--td id="PTNumLast" class="prefData" style="border: 1pt solid blue"></td-->
+                        <td id="PTNumThisYear" class="prefData" style="border: 1pt solid blue"></td>
+                        <td id="FTThisYear" class="prefData" style="border: 1pt solid blue"></td>
+                        <td id="overLoad" class="prefData" style="border: 1pt solid blue"></td>
+                    </tr>
+
+                </table>
+
+                <table id="facPrefs3">
+
+                    <!--Row 5-->
+
+                    <tr>
+                        <th>Have taught:</th>
+                        <th>Notes:</th>
+                        <th>Should Not teach:</th>
+
+                    </tr>
+
+                    <!--Row 6-->
+
+                    <tr>
+                        <td id="haveTaught" class="prefData" style="text-align: left; border: 1pt solid blue"></td>
+                        <td id="comments" class="prefData" style="border: 1pt solid blue; text-align: left;"></td>
+                        <td id="shouldNot" class="prefData" style="border: 1pt solid blue"></td>
+
+                    </tr>
+                </table>
+
+                <p></p>
+                </fieldset>
+            </div>
+        </div>
+
+
+    </div>
+
+    </div>
+
+    <!--End right column-->
+
+
+
+
+    <!--WHOLE PAGE END-->
+
+
+    <div id="context-menu">
+        <ul class="menu">
+            <li id="menuChoice" class="menuOption" onclick="switchSingleAndDoubleClasses(mouseMenu.targetId, mouseMenu.parentId)">Switch Between Single and Double Classes</a>
+            </li>
+            <li id="wedThuSwitch" class="menuOption" onclick="switchDays(mouseMenu.targetId, mouseMenu.parentId)" style="display: none">Switch Wednesday and Thursday</a>
+            </li>
+
+
+            </li-->
+        </ul>
+    </div>
+
+
+    <script src="../js/grid.js" type="text/javascript" charset="utf-8"></script>
+    <script type="text/javascript" src="../js/schedStart.js"></script>
+    <script type="text/javascript" src="../js/schedFillClasses.js"></script>
+    <script src="../js/parseTime.js" type="text/javascript"></script>
+    <script src="../js/colorGoodAndBadTimes.js" type="text/javascript"></script>
+    <script type="text/javascript" src="../js/schedDragAndDrop.js"></script>
+    <script src="../js/rightClick.js" type="text/javascript"></script>
+    <script src="../js/parseBlockTime.js" type="text/javascript"></script>
+    <script type="text/javascript" src="../js/cfcSortAndClean.js"></script>
+    <script type="text/javascript" src="../js/createGraph.js"></script>
+    <script type="text/javascript" src="../js/colorDraggers.js"></script>
+    <script type="text/javascript" src="../js/navbar.js"></script>
+    <script src="../js/zoom.js" type="text/javascript" charset="utf-8"></script>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0">
+    </script>
+    <script src="../js/TableMaker.js" type="text/javascript" charset="utf-8">
+    </script>
+
+    <!--link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous"-->
+    <!--link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous"-->
+
+
+
+</body>
+
+</html>

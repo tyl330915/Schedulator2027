@@ -1,0 +1,364 @@
+/* ########################################################################
+   Schedulator base.css — the ONE shared foundation for every page.
+   Theme tokens (light/dark) + consolidated shared components.
+   Page CSS files loaded AFTER this only keep their page-specific rules.
+   ######################################################################## */
+
+/* ---------- Theme tokens ---------- */
+:root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --bg-soft: #f4f4f1;
+    --panel-bg: #fffdf4;
+    --text: #1c1c1e;
+    --muted: #55555f;
+    --border: #c9c9d0;
+    --table-border: #d0d0d6;
+    --table-header-bg: rgb(247, 154, 138);
+    --table-zebra: rgb(253, 248, 213);
+    --dialog-bg: rgb(253, 248, 213);
+    --dialog-border: #333;
+    --accent: #ffc107;
+    --accent-hover: #e0a905;
+    --accent-fg: #141412;
+    --danger: tomato;
+    --danger-hover: #e5533d;
+    --success: green;
+    --info: blue;
+    --nav-bg: #333;
+    --nav-fg: rgb(247, 240, 179);
+    --nav-hover: #4f4a3d;
+    --nav-dropdown-bg: #f9f9f9;
+    --nav-dropdown-fg: #111;
+    --nav-dropdown-hover: #ddd;
+    --cell-white: #ffffff;
+    --cell-secondary: #ffe6cc;
+    --cell-black: #353535;
+    --grid-border: #b9bcc6;
+    --input-bg: #ffffff;
+    --input-fg: #1c1c1e;
+    --shadow: 0 8px 16px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+}
+
+[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #14151a;
+    --bg-soft: #1e2026;
+    --panel-bg: #262830;
+    --text: #e8e8ec;
+    --muted: #9a9aa5;
+    --border: #3a3c46;
+    --table-border: #3a3c46;
+    --table-header-bg: #7a4a44;
+    --table-zebra: #2b2d24;
+    --dialog-bg: #2b2d24;
+    --dialog-border: #555;
+    --accent: #e0a905;
+    --accent-hover: #c99100;
+    --accent-fg: #141412;
+    --danger: #e55b45;
+    --danger-hover: #c34a37;
+    --success: #2f9e44;
+    --info: #5c7cfa;
+    --nav-bg: #0f1014;
+    --nav-fg: #efe7ad;
+    --nav-hover: #272a33;
+    --nav-dropdown-bg: #23252c;
+    --nav-dropdown-fg: #e8e8ec;
+    --nav-dropdown-hover: #36384a;
+    --cell-white: #1b1d24;
+    --cell-secondary: #262a33;
+    --cell-black: #0c0d11;
+    --grid-border: #454857;
+    --grid-line-light: #9aa3b2;
+    --input-bg: #23252c;
+    --input-fg: #e8e8ec;
+    --shadow: 0 8px 16px 0 rgba(0, 0, 0, 0.55), 0 6px 20px 0 rgba(0, 0, 0, 0.5);
+}
+
+/* ---------- Base / typography ---------- */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    margin: 0;
+    padding: 0 5px; /* small side gutter so content never sits flush against
+                       misaligned or overscanning monitor edges */
+    background-color: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+h2 {
+    margin-left: 10px;
+}
+
+a {
+    color: var(--info);
+}
+
+/* ---------- Layout helpers ---------- */
+.row {
+    display: flex;
+    flex-direction: row;
+    margin-bottom: 10px;
+}
+
+.column {
+    width: 100%;
+}
+
+.hidden {
+    display: none;
+}
+
+/* ---------- Tables (shared) ---------- */
+table {
+    border-collapse: collapse;
+}
+
+th,
+td {
+    text-align: left;
+    padding: 2px;
+    border: 1pt solid var(--table-border);
+}
+
+th {
+    background-color: var(--table-header-bg);
+    text-align: center;
+}
+
+tr:nth-child(even) {
+    background-color: var(--table-zebra);
+}
+
+th,
+td {
+    color: inherit;
+}
+
+/* ---------- Buttons (shared shape; per-page colors live in page CSS) ---------- */
+.button,
+.menuButton,
+.currentButton,
+.mainButton,
+.smallButton,
+.saveButton,
+.confirmButton,
+.cancelButton,
+#loadCSVButton,
+#addCourseButton {
+    display: inline-block;
+    padding: 5px;
+    margin: 4px 2px;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    border-radius: 12px;
+    border: none;
+    box-shadow: var(--shadow);
+    font-family: inherit;
+    font-size: 12pt;
+}
+
+.button {
+    background-color: var(--accent);
+    color: var(--accent-fg);
+}
+
+.menuButton {
+    background-color: var(--accent);
+    color: black;
+}
+
+.menuButton:hover {
+    background-color: var(--accent-hover);
+}
+
+.currentButton {
+    background-color: rgb(248, 134, 134);
+    color: black;
+}
+
+/* ---------- Forms ---------- */
+select,
+input,
+textarea {
+    background-color: var(--input-bg);
+    color: var(--input-fg);
+    border-color: var(--border);
+    font-family: inherit;
+}
+
+/* ---------- Dialogs (shared) ---------- */
+dialog::backdrop {
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: -1;
+}
+
+dialog {
+    border: 5px solid var(--dialog-border);
+    filter: drop-shadow(0 0 30px var(--dialog-border));
+    background-color: var(--dialog-bg);
+    font-size: clamp(14px, 1.2vw, 20px);
+    color: var(--text);
+}
+
+/* ---------- Scheduling draggers (shared shape) ---------- */
+.dragger,
+.sisterDragger,
+.hybridDragger,
+.labDragger,
+.labSister {
+    display: inline-block;
+    font-weight: bold;
+    border: 1px solid var(--text);
+    text-align: center;
+    padding: 3px;
+    margin: 2px;
+}
+
+.sisterDragger,
+.labSister {
+    opacity: 0.5;
+}
+
+/* The colored draggables get light pastel backgrounds via inline JS styles, so their
+   text must stay dark even in dark mode (where body text would otherwise be light).
+   .hybridDragger/.labDragger/.labSister set their own colors in the page CSS.
+   Main draggers use near-black text; sister draggers (the second of a double class)
+   use a lighter gray so the "second class" is visually distinct — matching the read
+   that light mode gives them via 0.5 opacity. */
+[data-theme="dark"] .dragger {
+    color: #111;
+}
+
+[data-theme="dark"] .sisterDragger,
+[data-theme="dark"] .labSister {
+    color: #808080;
+}
+
+/* Sister draggers (the second dragger of a double/twice-a-week class) are dimmed to
+   ～:0.5 opacity as a visual "ghost". In dark mode that dims BOTH the pastel background
+   and the black text over a dark cell, dropping contrast until it's unreadable. Force
+   full opacity in dark mode so the solid pastel background keeps the black text legible;
+   the linking behavior and layout still mark it as the sister. */
+[data-theme="dark"] .sisterDragger,
+[data-theme="dark"] .labSister {
+    opacity: 1 !important;
+}
+
+/* ---------- Right-click menu (shared) ---------- */
+#context-menu {
+    position: absolute;
+    display: none;
+    border: solid 1px var(--border);
+    background: white;
+}
+
+#context-menu ul,
+#context-menu li {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    background: white;
+}
+
+#context-menu li {
+    border-bottom: solid 1px var(--border);
+}
+
+#context-menu li:last-child {
+    border: none;
+}
+
+#context-menu li a {
+    display: block;
+    padding: 5px 10px;
+    text-decoration: none;
+    color: blue;
+}
+
+#context-menu li a:hover {
+    background: blue;
+    color: #FFF;
+}
+
+[data-theme="dark"] #context-menu,
+[data-theme="dark"] #context-menu ul,
+[data-theme="dark"] #context-menu li {
+    background: var(--nav-dropdown-bg);
+    color: var(--text);
+}
+
+[data-theme="dark"] #context-menu li a {
+    color: var(--info);
+}
+
+[data-theme="dark"] #context-menu li a:hover {
+    background: var(--info);
+    color: #fff;
+}
+
+/* ---------- Shared page menus ---------- */
+#inputMenu {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 10px;
+    font-size: clamp(11px, 0.9vw, 15px);
+}
+
+#inputMenu .menuButton,
+#inputMenu .currentButton {
+    font-size: 12pt;
+}
+
+/* ---------- Theme toggle (see theme.js) ---------- */
+#themeToggle {
+    float: right;
+    background: transparent;
+    border: 1px solid var(--nav-fg);
+    color: var(--nav-fg);
+    cursor: pointer;
+    padding: 4px 12px;
+    margin: 9px 12px;
+    border-radius: 16px;
+    font-size: 15px;
+    line-height: 1.2;
+}
+
+#themeToggle:hover {
+    opacity: 0.8;
+}
+
+/* Pages without a navbar (e.g. home) get a fixed top-right toggle. */
+#themeToggle.fixed {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    z-index: 9999;
+    border-color: var(--border);
+    color: var(--text);
+    background: var(--bg-soft);
+    margin: 0;
+    box-shadow: var(--shadow);
+}
+
+/* ---------- Week-grid cells (backgrounds come from classes emitted by grid.js,
+   not inline styles — so runtime highlights from colorGoodAndBadTimes.js can
+   still paint over them via inline styles) ---------- */
+td.dayCell.cell-white {
+    background-color: var(--cell-white);
+}
+
+td.dayCell.cell-secondary {
+    background-color: var(--cell-secondary);
+}
+
+td.dayCell.cell-black {
+    background-color: var(--cell-black);
+}

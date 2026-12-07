@@ -1,0 +1,248 @@
+/* Weekly Grid page — page-specific rules only (shared styles live in base.css). */
+.row {
+    justify-content: space-between;
+}
+
+/* Center the scheduling menu buttons in the top row (the nav element itself,
+   not just its inner content — base.css only centers the buttons inside it). */
+#inputMenu {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+#colorCode {
+    margin-left: auto;
+    border-radius: 10px;
+    padding-left: 10px;
+    padding-right: 10px;
+    display: flex;
+    margin: auto;
+    width: fit-content;
+    text-align: center;
+    background-color: rgb(43, 39, 39);
+    color: white;
+    font-size: clamp(11px, 0.9vw, 15px);
+}
+
+#targetCount {
+    display: flex;
+    margin-left: auto;
+    font-size: 12pt;
+    font-weight: bold;
+}
+
+#targetCountNote {
+    font-size: 12pt;
+    margin-right: 10px;
+}
+
+#tableDiv {
+    justify-content: center;
+}
+
+#jsWeekGrid {
+    width: 100%;
+}
+
+#dayTable {
+    margin-left: auto;
+    margin-right: auto;
+    font-size: clamp(10px, 0.8vw, 14px);
+    width: 96%;
+    border-collapse: collapse;
+    /*Fixed layout + the <colgroup> grid.js emits: columns are sized by the colgroup, never by
+      their contents, so the W 2:30 chart can't stretch the WEDNESDAY column. */
+    table-layout: fixed;
+}
+
+#dayTable td {
+    position: relative;
+    min-height: 20px;
+    border-style: solid;
+    border-color: var(--grid-border);
+    border-width: 2px;
+    background-clip: padding-box;
+}
+
+[data-theme="dark"] #dayTable td {
+    border-color: var(--grid-line-light);
+}
+
+#dayTable .dayCell {
+    color: var(--text);
+    /*With fixed layout the column can't grow anyway; clipping stops a too-long dragger from
+      spilling into the neighbouring column. */
+    overflow: hidden;
+    min-width: 0;
+}
+
+#dayTable td:first-child {
+    text-align: center;
+    font-size: clamp(11px, 0.9vw, 15px);
+    font-weight: bold;
+}
+
+/*Column widths come from the <colgroup>: the time gutter takes 7% of the table, which at the
+  narrowest supported width (1024px viewport -> ~63px) is still wider than the widest label
+  "(W12:15)" (~51px); the five day columns share the rest equally. */
+#dayTable .timeCol { width: 7%; }
+#dayTable .dayCol { width: auto; }
+
+/*At 25px the time labels (e.g. "(W12:15)") are wider than the column, so clip them rather
+  than let them spill over the Monday column. */
+#dayTable tr > th:first-child {
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+#dayTable tr {
+    min-height: 100px;
+    max-height: 100px;
+}
+
+#dayTable tr:first-child {
+    min-height: 20px;
+    background-color: #f1cf68;
+}
+
+[data-theme="dark"] #dayTable tr:first-child {
+    background-color: #6b5d26;
+    color: #eee;
+}
+
+#chartContainer {
+    margin-left: auto;
+    margin-right: auto;
+    /*Fill the (now fixed-width) wrapper instead of dictating its size. */
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+#graphDiv {
+    margin-left: auto;
+    margin-right: auto;
+    /*Capped to the W 2:30 cell: the chart adapts to this box, never the other way round. */
+    width: 100%;
+    height: 150px;
+    overflow: hidden;
+}
+
+#scoreTable td,
+#scoreTable th {
+    border-style: solid;
+    border-color: var(--text);
+    border-width: 1px;
+    text-align: center;
+}
+
+/* Dragger sizing for this view (shared shape lives in base.css) */
+.dragger,
+.sisterDragger {
+    border-radius: 5px;
+    padding: 3px;
+    margin: 3px;
+    width: max-content;
+}
+
+.hybridDragger {
+    background-color: black;
+    color: white;
+    border-radius: 10px;
+    margin: 2px;
+    width: max-content;
+}
+
+.labDragger {
+    color: blue;
+    background-color: gray;
+    border: 1px dashed;
+    border-radius: 5px;
+    padding: 1px;
+    margin: 1px;
+    min-width: 10%;
+}
+
+.labSister {
+    color: green;
+    border: 1px dashed;
+    border-radius: 5px;
+    padding: 1px;
+    margin: 1px;
+    min-width: 10%;
+}
+
+#unschedWrapper {
+    min-width: 500px;
+    min-height: 20px;
+    margin-left: 30px;
+    margin-right: 20px;
+}
+
+#butDiv {
+    text-align: center;
+}
+
+#sliderDiv {
+    text-align: center;
+}
+
+#dupContainer {
+    margin-left: 2%;
+    margin-right: 2%;
+    font-size: clamp(10px, 0.8vw, 14px);
+    color: OrangeRed;
+    font-weight: bold;
+    border: 1px solid var(--text);
+}
+
+#holdingPen {
+    min-height: 30px;
+    background-color: var(--bg-soft);
+    min-width: 90%;
+    border: 1px solid var(--text);
+    border-radius: 12px;
+}
+
+#draggerKey {
+    text-align: center;
+    margin-left: 15%;
+    margin-right: 5%;
+    font-size: clamp(10px, 0.8vw, 14px);
+}
+
+.radio-inline {
+    margin-left: 2%;
+    font-size: 10pt;
+}
+
+#link {
+    display: block;
+    padding: 20px;
+    background: var(--bg-soft);
+}
+
+.tdNum {
+    position: absolute;
+    text-align: right;
+    background-color: #393939;
+    color: white;
+    width: 20px;
+    right: 0px;
+    top: 0px;
+    padding: 1px;
+    font-size: clamp(9px, 0.7vw, 13px);
+}
+
+input {
+    font-size: 14pt;
+}
+
+#distributionDropdown {
+    font-size: 12pt;
+    margin-left: 100px;
+}
+
+select {
+    font-size: 14pt;
+}

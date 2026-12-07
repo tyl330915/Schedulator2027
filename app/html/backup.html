@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+
+<script src="../js/localforage.js" type="text/javascript" charset="utf-8"></script>
+<script src="../js/schema.js" type="text/javascript" charset="utf-8"></script>
+<script src="../js/theme.js" type="text/javascript" charset="utf-8"></script>
+<script type="text/javascript" src="../js/currentStorage.js"></script>
+
+<link rel="stylesheet" type="text/css" href="../css/base.css">
+<link rel="stylesheet" type="text/css" href="../css/backup.css">
+<link rel="stylesheet" type="text/css" href="../css/navbar.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+
+<head>
+    <title>Backup</title>
+</head>
+<header>
+    <div id="navMenu"></div>
+</header>
+
+<body>
+    <div class="backup-page">
+
+        <h1 class="page-title">Backup</h1>
+
+        <p class="page-intro">Remember to export the spreadsheet frequently to somewhere safe: if you lose your data, you will be able to reload it and pick up where you left off.</p>
+
+        <div class="card card-wide">
+            <div class="card-emoji">&#128260;</div>
+            <h2>Auto-Backups (Last 5) <span class="new">New!</span></h2>
+            <p>While you work, Schedulator saves a snapshot of this department and semester at most once every 30 minutes and keeps the five most recent. Each department has its own set. Download a snapshot as a file to keep it somewhere safe, or restore it straight from here.</p>
+            <div id="autoBackupList" class="auto-backup-list"></div>
+        </div>
+
+        <div class="card-row">
+
+            <div class="card card-full">
+                <div class="card-emoji">&#128427;</div>
+                <h2>Backup All Data</h2>
+                <p>This saves a backup now and downloads it as a single .json file, named after the department and the date (e.g. "CORbackup 10-23-26 14-30.json"). You will find it in your "Downloads" folder (or wherever your computer is set to save documents); copy it to a thumb drive or network location.</p>
+                <div class="card-actions">
+                    <button type="button" class="button" onclick="backupAllData()">Backup All Data</button>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="card card-csv">
+            <div class="card-emoji">&#128196;</div>
+            <h2>Export Lists to CSV</h2>
+            <p>Occasionally it might be useful to backup the Course list and Faculty list to a CSV for easy editing. These buttons will allow that, and allow restoration of the data from a CSV file. Once you have backed it up, you will find the CSV file in your "Downloads" folder, or wherever your computer puts downloaded files.</p>
+            <div class="card-actions">
+                <button type="button" class="button" onclick="courses2CSV()">Backup Courses to CSV</button>
+                <button type="button" class="button" onclick="fac2CSV()">Backup Faculty to CSV</button>
+            </div>
+        </div>
+
+        <div class="card card-csv">
+            <div class="card-emoji">&#128229;</div>
+            <h2>Restore from Spreadsheet</h2>
+            <p>Load a spreadsheet exported from the registrar to recreate the courses, section counts and faculty assignments for a semester.</p>
+            <div class="card-actions">
+                <button type="button" class="button" id="loadSpreadsheetButton">Load Data from Schedulator Spreadsheet</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!--RESTORE FROM BACKUP-->
+    <dialog id="restoreBackupModal" class="modal">
+        <div id="modalContent">
+            <div id="dialogboxhead">
+                <h1>Restore From Backup</h1>
+            </div>
+            <p class="restore-hint">Choose one of the saved auto-backups below, or upload a .json file you downloaded earlier. A backup from another department cannot be restored; one from an earlier semester of the same department can be, after a warning.</p>
+            <div id="restoreBackupList" class="auto-backup-list"></div>
+            <p class="restore-or">&mdash; or &mdash;</p>
+            <input type="file" id="restoreJsonFile" accept=".json,application/json">
+            <div id="restoreMessage" class="restore-message"></div>
+            <div class="card-actions">
+                <button type="button" class="button" id="restoreSelectedButton">Restore Selected</button>
+                <button type="button" class="button" id="restoreCancelButton">Cancel</button>
+            </div>
+            <p> </p>
+            <div id="dialogboxfoot">This will overwrite all current data for the selected department and semester.</div>
+        </div>
+    </dialog>
+
+    <!--create a dialog modal to handle loading spreadsheet-->
+    <dialog id="uploadSSModal" class="modal">
+        <div id="modalContent">
+            <div id="dialogboxhead">
+                <h1>Upload Spreadsheet</h1>
+            </div>
+            <p></p>
+            <div id="dropdowns">
+                <select id="department">
+                    <option value="">Choose Department</option>
+                    <option value="AAO">AAO</option>
+                    <option value="BUS">BUS</option>
+                    <option value="CCM">CCM</option>
+                    <option value="COR">COR</option>
+                    <option value="EHS">EHS</option>
+                    <option value="ITS">ITS</option>
+                </select>
+
+                <select id="semester">
+                    <option value="">Choose semester</option>
+                    <option value="Fall">Fall</option>
+                    <option value="Spring">Spring</option>
+                    <option value="Summer">Summer</option>
+                </select>
+
+                <select id="year">
+                    <option value="">Choose Year</option>
+                    <option value="2023">2023</option>
+                    <option value="2024">2024</option>
+                    <option value="2025">2025</option>
+                    <option value="2026">2026</option>
+                    <option value="2027">2027</option>
+                    <option value="2028">2028</option>
+                    <option value="2029">2029</option>
+                    <option value="2030">2030</option>
+                </select>
+
+                <button id="ssUploadButton" class="button" onclick="ssSemesterData()">Select Semester</button>
+                <p></p>
+            </div>
+            <div id="dialogMessage"></div>
+            <div id="uploadDiv">
+                <input type="file" id="loadSS" accept=".csv">
+                <button id="loadSSButton" class="button">Load Spreadsheet</button>
+            </div>
+
+            <p> </p>
+            <div id="dialogboxfoot">This will erase the data for the selected semester: be sure this is what you want to do!</div>
+        </div>
+    </dialog>
+
+    <script src="../js/backupSpreadsheet.js" type="text/javascript" charset="utf-8"></script>
+    <script src="../js/navbar.js"></script>
+    <script src="../js/zoom.js" type="text/javascript" charset="utf-8"></script>
+    <script src="../js/parseBlockTime.js"></script>
+    <script src="../js/papaparse.js" type="text/javascript" charset="utf-8"></script>
+    <script src="../js/backup.js" type="text/javascript" charset="utf-8"></script>
+</body>
+
+</html>

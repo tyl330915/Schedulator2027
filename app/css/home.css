@@ -1,0 +1,199 @@
+/* Home page — page-specific rules only (shared styles live in base.css). */
+body {
+    height: 100%;
+    overflow: hidden; /* keep the home layout stable */
+}
+
+#logoImage {
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    width: 150px;
+    margin-top: 50px;
+    box-shadow: var(--shadow);
+}
+
+.parent {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.center {
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    animation-name: fadeIn;
+    animation-duration: 3s;
+    text-align: center;
+}
+
+.button-container {
+    display: flex;
+    align-items: center;
+    gap: 200px;
+}
+
+.mainButton {
+    background-color: var(--accent);
+    border: 2px solid black;
+    border-radius: 12px;
+    height: 150px;
+    width: 150px;
+    font-size: clamp(16px, 1.5vw, 24px);
+    color: black;
+    padding: 10px;
+}
+
+.smallButton {
+    background-color: var(--accent);
+    border: 1px solid black;
+    border-radius: 5px;
+    font-size: clamp(12px, 1vw, 17px);
+    color: black;
+    width: 80px;
+}
+
+button {
+    background-color: var(--accent);
+    border: 1px solid black;
+    border-radius: 5px;
+    font-size: clamp(12px, 1vw, 17px);
+    color: black;
+    padding: 5px;
+    margin-left: 50px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+}
+
+#currentSemester {
+    display: flex;
+    flex-direction: row;
+    font-size: clamp(16px, 1.5vw, 24px);
+    font-weight: bold;
+    color: var(--danger);
+}
+
+#selectDiv {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 30px;
+}
+
+select {
+    font-size: 1.5em;
+    padding-left: 10px;
+    padding-right: 10px;
+    background-color: rgb(246, 236, 181);
+    box-shadow: var(--shadow);
+}
+
+/* In dark mode the beige background above would stay light while the text turns
+   light (base.css), which is unreadable — use the theme's input surface instead. */
+[data-theme="dark"] select {
+    background-color: var(--input-bg);
+    color: var(--input-fg);
+}
+
+#selectButton {
+    font-size: 1.5em;
+}
+
+footer {
+    position: fixed;
+    left: 0;
+    bottom: 0px;
+    width: 100%;
+    color: var(--text);
+    text-align: right;
+}
+
+footer p {
+    margin: 20px;
+    font-size: 10pt;
+}
+
+#loadingModal {
+    /* Hidden by default */
+    position: fixed;
+    z-index: 2;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgb(0, 0, 0);
+    background-color: rgba(0, 0, 0, 0.4);
+}
+
+#modalMessage {
+    background-color: var(--dialog-bg);
+    width: 30%;
+    font-size: clamp(18px, 2vw, 28px);
+    text-align: center;
+    margin: auto;
+    padding: 20px;
+    border: 4px solid black;
+    display: inline-block;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+/* The Close Button */
+.close {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.close:hover,
+.close:focus {
+    color: var(--text);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.tooltip {
+    position: relative;
+    display: inline-block;
+    border-bottom: 1px dotted var(--text);
+}
+
+.tooltip .tooltiptext {
+    visibility: hidden;
+    width: 400px;
+    font-size: clamp(9px, 0.7vw, 13px);
+    background-color: var(--dialog-bg);
+    text-align: left;
+    border: 3px solid var(--text);
+    border-radius: 6px;
+    padding: 5px 30px 5px 20px;
+    position: absolute;
+    z-index: 1;
+    bottom: 150%;
+    left: 50%;
+    margin-left: -60px;
+}
+
+.tooltip .tooltiptext::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 20%;
+    margin-left: -5px;
+    border-width: 5px;
+    border-style: solid;
+    border-color: var(--text) transparent transparent transparent;
+}
+
+.tooltip:hover .tooltiptext {
+    visibility: visible;
+}

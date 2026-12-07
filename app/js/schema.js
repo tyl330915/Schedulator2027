@@ -1,0 +1,551 @@
+//SINGLE SOURCE OF TRUTH FOR THE DATA MODEL AND STORE ACCESS.
+//Loaded on every page, before currentStorage.js. Defines the record shapes for the four
+//store keys, normalization/validation helpers, and the one store accessor openSemesterStore().
+
+const Schema = {
+    keys: ['faculty', 'courses', 'semesterData', 'facultyPreferences'],
+
+    recordTypes: {
+        faculty: {
+            firstName: "",
+            lastName: "",
+            status: "PT",
+            email: "",
+            available: false,
+            notes: "",
+            currentCourses: []
+        },
+        courses: {
+            div: "",
+            num: "",
+            title: "",
+            loc: "",
+            method: "",
+            sem: "",
+            sections: 0
+        },
+        semesterData: {
+            currProf: "",
+            currRequiredCoursesCount: 0,
+            currSections: [],
+            currSectionCount: 0,
+            registrarMaxPerTimePeriod: 5
+        },
+        facultyPreferences: {
+            prefEmail: "",
+            name: "",
+            factors: "",
+            numBackToBack: "",
+            singleDouble: "",
+            PTThisYear: "",
+            FTThisYear: "",
+            PTSummer: "",
+            FTSummer: "",
+            whyNot4: "",
+            overLoad: "",
+            comments: "",
+            dream: "",
+            notAvail: "",
+            past: "",
+            wouldLike: "",
+            shouldNot: ""
+        }
+    }
+};
+
+//""available"" is checked four different ways across the old code; this is the one canonical check.
+function isAvailability(value) {
+    return value === true || value === "true" || value === "TRUE";
+}
+
+function normalizeFacultyList(fac) {
+    if (!Array.isArray(fac)) {
+        return [];
+    }
+    return fac.map(function(f) {
+        f = f || {};
+        return {
+            firstName: f.firstName || "",
+            lastName: f.lastName || "",
+            status: f.status || "PT",
+            email: f.email || "",
+            available: isAvailability(f.available),
+            notes: (typeof f.notes === "string") ? f.notes : "",
+            currentCourses: Array.isArray(f.currentCourses) ? f.currentCourses : []
+        };
+    });
+}
+
+function normalizeCourseList(courses) {
+    if (!Array.isArray(courses)) {
+        return [];
+    }
+    return courses.map(function(c) {
+        c = c || {};
+        return {
+            div: c.div || "",
+            num: c.num || "",
+            title: c.title || "",
+            loc: c.loc || "",
+            method: c.method || c.meth || "",
+            sem: c.sem || "",
+            sections: (c.sections !== undefined && c.sections !== null) ? c.sections : 0
+        };
+    });
+}
+
+function defaultSemesterData() {
+    return {
+        currProf: "",
+        currRequiredCoursesCount: 0,
+        currSections: [],
+        currSectionCount: 0,
+        registrarMaxPerTimePeriod: 5
+    };
+}
+
+function normalizeSemesterData(sd) {
+    if (!sd || Array.isArray(sd)) {
+        return defaultSemesterData();
+    }
+    return {
+        currProf: sd.currProf || "",
+        currRequiredCoursesCount: sd.currRequiredCoursesCount || 0,
+        currSections: Array.isArray(sd.currSections) ? sd.currSections : [],
+        currSectionCount: sd.currSectionCount || 0,
+        registrarMaxPerTimePeriod: sd.registrarMaxPerTimePeriod || 5
+    };
+}
+
+function normalizeByKey(key, value) {
+    switch (key) {
+        case 'faculty':
+            return normalizeFacultyList(value);
+        case 'courses':
+            return normalizeCourseList(value);
+        case 'semesterData':
+            return normalizeSemesterData(value);
+        default:
+            return value;
+    }
+}
+
+//Canonical course order: division, then course number, both case-insensitive. Shared so the
+//spreadsheet loader (backupSpreadsheet.js) and the courses page (courses.js) agree.
+function sortCoursesByDivNum(courses) {
+    return courses.slice().sort(function(a, b) {
+        let byDiv = (a.div || "").toLowerCase().localeCompare((b.div || "").toLowerCase());
+        if (byDiv !== 0) return byDiv;
+        return (a.num || "").toLowerCase().localeCompare((b.num || "").toLowerCase());
+    });
+}
+
+//Canonical identity of a course number: trimmed and upper-case ("cor-100-01" === "COR-100-01").
+//A section suffix is part of the number, so "COR-100" and "COR-100-01" are DIFFERENT courses;
+//only the exact same number (e.g. two "COR-100" rows) is a duplicate.
+function courseNumberKey(num) {
+    return String(num === undefined || num === null ? "" : num).trim().toUpperCase();
+}
+
+//Index of the course in `courses` whose number matches `num`, or -1. `ignoreIndex` lets an
+//inline edit compare a row against every course except itself.
+function findCourseNumberMatch(courses, num, ignoreIndex) {
+    if (!Array.isArray(courses)) {
+        return -1;
+    }
+    let key = courseNumberKey(num);
+    if (key === "") {
+        return -1;
+    }
+    for (let i = 0; i < courses.length; i++) {
+        if (i === ignoreIndex) {
+            continue;
+        }
+        let course = courses[i] || {};
+        if (courseNumberKey(course.num) === key) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+//Explanation shown when a course number is rejected as a duplicate. A number with its own
+//section suffix ("COR-100-01") can only be fixed by choosing a different section number; a
+//bare number ("COR-100") can be given one.
+function duplicateCourseNumberMessage(num) {
+    let key = courseNumberKey(num);
+    let hasSection = key.split("-").length > 2;
+    if (hasSection) {
+        return key + " is already in the course list. Use a different section number for this course.";
+    }
+    return key + " is already in the course list. If this is a different section, include its section number, e.g. '" + key + "-01'.";
+}
+
+//Escape strings before dropping them into innerHTML (see report.js, TableMaker.js, navbar.js).
+function escapeHtmlUnsafe(text) {
+    if (text === undefined || text === null) {
+        return "";
+    }
+    return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+//Non-blocking replacement for the browser's alert(). Auto-dismissing toast; type: "info" | "error" | "success".
+function showToast(message, type) {
+    type = type || 'info';
+    let container = document.getElementById('toastContainer');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'toastContainer';
+        container.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:10000;display:flex;flex-direction:column;gap:8px;max-width:320px;';
+        document.body.appendChild(container);
+    }
+    let toast = document.createElement('div');
+    toast.className = 'toast toast-' + type;
+    toast.textContent = message;
+    toast.style.cssText = 'padding:10px 14px;border-radius:6px;color:#fff;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.35);opacity:0;transition:opacity .2s;';
+    if (type === 'error') {
+        toast.style.backgroundColor = '#c0392b';
+    } else if (type === 'success') {
+        toast.style.backgroundColor = '#27ae60';
+    } else {
+        toast.style.backgroundColor = '#2980b9';
+    }
+    container.appendChild(toast);
+    requestAnimationFrame(function() {
+        toast.style.opacity = '1';
+    });
+    setTimeout(function() {
+        toast.style.opacity = '0';
+        setTimeout(function() {
+            if (toast.parentNode) {
+                toast.parentNode.removeChild(toast);
+            }
+        }, 200);
+    }, 3500);
+}
+
+//THE ONE STORE ACCESSOR. Returns a localforage instance whose getItem/setItem keep an
+//in-memory cache (normalized once on first read) and write straight through to storage.
+function openSemesterStore(name) {
+    const instance = localforage.createInstance({ name: name });
+    const cache = {};
+
+    //localforage OVERWRITES an instance's getItem/setItem with the raw driver methods the moment
+    //the driver finishes initialising (setDriver -> extendSelfWithDriver -> _extend). That would
+    //silently discard the normalising wrappers below, leaving getItem to return the raw value
+    //(e.g. null for a missing key instead of []). So install the wrappers only once the driver is
+    //ready, capturing the raw methods at that point. Before then localforage's own method stubs
+    //queue every call and route it through these wrappers as soon as the driver is ready anyway.
+    instance.ready().then(function() {
+        const rawGet = instance.getItem.bind(instance);
+        const rawSet = instance.setItem.bind(instance);
+
+        instance.getItem = function(key, cb) {
+            const read = function(resolve, reject) {
+                try {
+                    if (cache.hasOwnProperty(key)) {
+                        resolve(cache[key]);
+                    } else {
+                        rawGet(key).then(function(value) {
+                            cache[key] = normalizeByKey(key, value);
+                            resolve(cache[key]);
+                        }).catch(reject);
+                    }
+                } catch (e) {
+                    reject(e);
+                }
+            };
+            if (cb) {
+                try {
+                    read(
+                        function(value) { cb(null, value); },
+                        function(err) {
+                            if (err) console.log(err);
+                            cb(err);
+                        }
+                    );
+                } catch (e) {
+                    console.log(e);
+                    cb(e);
+                }
+            } else {
+                return new Promise(read);
+            }
+        };
+
+        instance.setItem = function(key, value, cb) {
+            const flush = function() {
+                cache[key] = normalizeByKey(key, value);
+                return rawSet(key, cache[key]);
+            };
+            if (cb) {
+                flush().then(
+                    function(saved) { cb(null, saved); },
+                    function(err) {
+                        console.log(err);
+                        cb(err);
+                    }
+                );
+            } else {
+                return flush();
+            }
+        };
+    });
+
+    instance.clearCache = function(key) {
+        if (key) {
+            delete cache[key];
+        } else {
+            for (var k in cache) { delete cache[k]; }
+        }
+    };
+
+    return instance;
+}
+
+/* ---------- Auto-backups ----------
+   Every semester store keeps its own rolling set of snapshots (so COR, EHS and BUS never
+   share a history). A snapshot is taken at most once every 30 minutes — checked whenever a
+   page opens a store — and only the newest AUTO_BACKUP_MAX are kept. Snapshots stay inside
+   the same localforage instance (keys prefixed "_autobackup:") so they survive reloads; the
+   only thing that leaves the browser is the .json file the user downloads. */
+
+const AUTO_BACKUP_INTERVAL_MS = 30 * 60 * 1000;
+const AUTO_BACKUP_MAX = 5;
+const AUTO_BACKUP_META_KEY = '_autobackupMeta';
+const AUTO_BACKUP_SNAPSHOT_PREFIX = '_autobackup:';
+const AUTO_BACKUP_TYPE = 'schedulator-backup';
+
+function backupPad2(n) {
+    return String(n).padStart(2, "0");
+}
+
+//Department shown in filenames/toasts: the first word of the store name ("COR Fall 2027" -> "COR").
+function backupDepartment(storeName) {
+    let dept = String(storeName === undefined || storeName === null ? "" : storeName).trim().split(/\s+/)[0];
+    return dept || "Semester";
+}
+
+//Local-time snapshot id, e.g. "2026-10-23T14:30:05" (sortable, used as the storage key).
+function backupIsoKey(date) {
+    return date.getFullYear() + "-" + backupPad2(date.getMonth() + 1) + "-" + backupPad2(date.getDate()) +
+        "T" + backupPad2(date.getHours()) + ":" + backupPad2(date.getMinutes()) + ":" + backupPad2(date.getSeconds());
+}
+
+//Human/filename stamp, e.g. "10-23-26 14-30" (month-day-year, 24h time).
+function backupStampFromIso(iso) {
+    let d = new Date(iso);
+    if (isNaN(d.getTime())) {
+        return String(iso);
+    }
+    return backupPad2(d.getMonth() + 1) + "-" + backupPad2(d.getDate()) + "-" + backupPad2(d.getFullYear() % 100) +
+        " " + backupPad2(d.getHours()) + "-" + backupPad2(d.getMinutes());
+}
+
+//e.g. "CORbackup 10-23-26 14-30.json"
+function backupFilename(storeName, iso) {
+    return backupDepartment(storeName) + "backup " + backupStampFromIso(iso) + ".json";
+}
+
+//True when a snapshot came from a different department/semester than `storeName`. Used to
+//stop (or at least loudly warn before) loading, say, a COR backup into EHS. Legacy files with
+//no _store tag have nothing to compare against, so they are treated as matching.
+function backupStoreDiffers(snapshot, storeName) {
+    let snapStore = snapshot && snapshot._store ? String(snapshot._store).trim() : "";
+    if (snapStore === "") {
+        return false;
+    }
+    let target = String(storeName === undefined || storeName === null ? "" : storeName).trim();
+    return snapStore.toUpperCase() !== target.toUpperCase();
+}
+
+//Departments are the hard boundary: a COR course list must never be loaded into EHS. A
+//different semester of the SAME department is allowed (loading COR Fall 26 into COR Fall 27),
+//but only after a warning.
+function backupDepartmentDiffers(snapshot, storeName) {
+    let snapStore = snapshot && snapshot._store ? String(snapshot._store).trim() : "";
+    if (snapStore === "") {
+        return false;
+    }
+    return backupDepartment(snapStore).toUpperCase() !== backupDepartment(storeName).toUpperCase();
+}
+
+//Plain-language explanation shown when a backup does not match the open semester.
+function backupMismatchMessage(snapshot, storeName) {
+    let snapStore = snapshot && snapshot._store ? String(snapshot._store).trim() : "";
+    let snapDept = backupDepartment(snapStore);
+    let targetDept = backupDepartment(storeName);
+    if (snapDept.toUpperCase() === targetDept.toUpperCase()) {
+        return "This backup is from " + snapStore + ", not " + storeName + ". Restoring it would replace " + storeName + " with data from a different semester.";
+    }
+    return "This is a " + snapDept + " backup (" + snapStore + "), not " + storeName + ". Restoring it would put " + snapDept + " data into " + targetDept + ".";
+}
+
+function backupSnapshotKey(iso) {
+    return AUTO_BACKUP_SNAPSHOT_PREFIX + iso;
+}
+
+//{ snapshots: [iso, ...] (newest first), lastCreated: ms } — always a plain object.
+async function getAutoBackupMeta(store) {
+    if (!store) {
+        return { snapshots: [], lastCreated: 0 };
+    }
+    let meta = await store.getItem(AUTO_BACKUP_META_KEY);
+    if (!meta || typeof meta !== "object" || !Array.isArray(meta.snapshots)) {
+        meta = { snapshots: [], lastCreated: 0 };
+    }
+    return meta;
+}
+
+//Snapshot ids, newest first.
+async function getAutoBackupList(store) {
+    let meta = await getAutoBackupMeta(store);
+    return meta.snapshots.slice();
+}
+
+//Write one snapshot of every application key and prune older ones. Returns the snapshot id.
+//`toastMessage` defaults to the automatic-backup wording; the manual button passes its own.
+async function takeBackupSnapshot(store, storeName, nowMs, toastMessage) {
+    let now = nowMs || Date.now();
+    let iso = backupIsoKey(new Date(now));
+
+    let snapshot = {
+        _type: AUTO_BACKUP_TYPE,
+        _timestamp: iso,
+        _store: storeName || ""
+    };
+    for (let i = 0; i < Schema.keys.length; i++) {
+        snapshot[Schema.keys[i]] = await store.getItem(Schema.keys[i]);
+    }
+    await store.setItem(backupSnapshotKey(iso), snapshot);
+
+    let meta = await getAutoBackupMeta(store);
+    meta.snapshots = [iso].concat(meta.snapshots.filter(function(t) { return t !== iso; }));
+    while (meta.snapshots.length > AUTO_BACKUP_MAX) {
+        let oldest = meta.snapshots.pop();
+        await store.removeItem(backupSnapshotKey(oldest));
+        store.clearCache(backupSnapshotKey(oldest));
+    }
+    meta.lastCreated = now;
+    await store.setItem(AUTO_BACKUP_META_KEY, meta);
+
+    showToast(toastMessage || (backupDepartment(storeName) + " auto-backup saved."), "success");
+    document.dispatchEvent(new CustomEvent("autoBackupsChanged"));
+    return iso;
+}
+
+//Guards against the same page resolving its store twice (e.g. courses.js also calls
+//setCurrentStore) and taking two snapshots back to back.
+let autoBackupInFlight = false;
+
+//Called by currentStorage.js whenever a store is opened. Never throws, never blocks the page.
+async function scheduleAutoBackup(store, storeName) {
+    if (!store || autoBackupInFlight) {
+        return;
+    }
+    autoBackupInFlight = true;
+    let originalLastCreated;
+    try {
+        let keys = await store.keys();
+        if (!keys || keys.indexOf("courses") === -1) {
+            return; //nothing entered for this semester yet
+        }
+        let meta = await getAutoBackupMeta(store);
+        let now = Date.now();
+        if (meta.lastCreated && (now - meta.lastCreated) < AUTO_BACKUP_INTERVAL_MS) {
+            return; //already backed up recently (possibly by another tab)
+        }
+        //Claim the slot BEFORE reading the data so a second tab loading at the same moment
+        //sees a fresh lastCreated and skips instead of writing a duplicate snapshot.
+        originalLastCreated = meta.lastCreated;
+        meta.lastCreated = now;
+        await store.setItem(AUTO_BACKUP_META_KEY, meta);
+        await takeBackupSnapshot(store, storeName, now);
+    } catch (err) {
+        //The slot claim was persisted above so another tab would not duplicate a snapshot.
+        //If the snapshot itself failed partway (e.g. a transient storage error), roll the
+        //claim back so a momentary failure does NOT suppress all backups for the full
+        //30-minute interval. The snapshot-list members were trimmed only right before the
+        //final meta write, which never ran on this path, so the persisted snapshots list is
+        //still intact; we only need to undo lastCreated.
+        if (originalLastCreated !== undefined) {
+            try {
+                let m = await getAutoBackupMeta(store);
+                m.lastCreated = originalLastCreated;
+                await store.setItem(AUTO_BACKUP_META_KEY, m);
+            } catch (e2) {
+                console.log("Could not roll back auto-backup claim:", e2);
+            }
+        }
+        console.log("Auto-backup skipped:", err);
+    } finally {
+        autoBackupInFlight = false;
+    }
+}
+
+//Snapshot, then download it as "{DEPT}backup MM-DD-YY HH-MM.json".
+async function backupAllDataNow(store, storeName) {
+    let iso = await takeBackupSnapshot(store, storeName, Date.now(),
+        backupDepartment(storeName) + " backup saved and downloaded.");
+    await downloadBackupSnapshot(store, storeName, iso);
+    return iso;
+}
+
+async function downloadBackupSnapshot(store, storeName, iso) {
+    let snapshot = await store.getItem(backupSnapshotKey(iso));
+    if (!snapshot) {
+        showToast("That backup could not be found.", "error");
+        return false;
+    }
+    let blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: "application/json" });
+    let url = URL.createObjectURL(blob);
+    let link = document.createElement("a");
+    link.href = url;
+    link.download = backupFilename(storeName || snapshot._store, iso);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function() { URL.revokeObjectURL(url); }, 0);
+    return true;
+}
+
+//Overwrite the semester's data from a snapshot (storage key) or a parsed .json object.
+async function restoreBackupSnapshot(store, snapshotOrIso) {
+    let snapshot = snapshotOrIso;
+    if (typeof snapshotOrIso === "string") {
+        snapshot = await store.getItem(backupSnapshotKey(snapshotOrIso));
+    }
+    if (!snapshot || typeof snapshot !== "object" || Array.isArray(snapshot)) {
+        showToast("That backup could not be read.", "error");
+        return false;
+    }
+
+    let restored = 0;
+    for (let i = 0; i < Schema.keys.length; i++) {
+        let key = Schema.keys[i];
+        if (snapshot[key] !== undefined) {
+            await store.setItem(key, snapshot[key]);
+            restored++;
+        }
+    }
+    if (restored === 0) {
+        showToast("That file does not contain Schedulator data.", "error");
+        return false;
+    }
+    document.dispatchEvent(new CustomEvent("autoBackupsChanged"));
+    return true;
+}
+
+async function deleteBackupSnapshot(store, iso) {
+    await store.removeItem(backupSnapshotKey(iso));
+    store.clearCache(backupSnapshotKey(iso));
+    let meta = await getAutoBackupMeta(store);
+    meta.snapshots = meta.snapshots.filter(function(t) { return t !== iso; });
+    await store.setItem(AUTO_BACKUP_META_KEY, meta);
+    document.dispatchEvent(new CustomEvent("autoBackupsChanged"));
+}

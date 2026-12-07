@@ -1,0 +1,90 @@
+/* Courses page — page-specific rules only (shared styles live in base.css). */
+body {
+    opacity: 1;
+    transition: 3s opacity;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+table {
+    width: 70%;
+    margin: auto;
+}
+
+tr {
+    height: 15px;
+}
+
+.content-container {
+    flex: 1;
+    display: flex;
+    flex-direction: row;
+}
+
+.left-side {
+    flex: 90%;
+}
+
+label,
+input,
+select {
+    display: inline-block;
+    margin-right: 2px;
+    margin-bottom: 10px;
+    font-size: clamp(12px, 1vw, 17px);
+}
+
+#buttonDiv {
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+    gap: 20px;
+}
+
+.button {
+    background-color: var(--accent);
+    color: var(--accent-fg);
+    font-size: clamp(13px, 1.1vw, 18px);
+    margin: 0 20px;
+}
+
+#sectionTotal {
+    display: flex;
+    justify-content: right;
+    margin-right: 200px;
+    font-size: 14pt;
+}
+
+#addContainer {
+    display: flex;
+    margin-top: 30px;
+    margin-left: 30px;
+    margin-right: 30px;
+    flex-direction: column;
+}
+
+#addCourseButton {
+    display: flex;
+    justify-content: right;
+    margin-left: 200px;
+    background-color: var(--accent) !important;
+    border: none;
+    color: var(--accent-fg);
+    text-align: center;
+    text-decoration: none;
+}
+
+#deleteModal,
+#loadModal {
+    height: 200px;
+}
+
+#noCoursesDialog {
+    width: 300px;
+    text-align: center;
+}
+
+select {
+    font-size: clamp(14px, 1.2vw, 20px);
+}

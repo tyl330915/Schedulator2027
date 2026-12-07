@@ -1,0 +1,36 @@
+/* Report page — page-specific rules only (shared styles live in base.css). */
+#dataContainer {
+    margin-left: 60px !important;
+    margin-right: 60px !important;
+}
+
+#missingTimes,
+#missingBlurb,
+#noTimesTable,
+#ODTBlurb,
+#ODTTable,
+#missingClassTitle,
+#missingClass,
+#moreThanWantedTitle,
+#moreThanWanted,
+#lessThanWantedTitle,
+#lessThanWanted,
+#moreThanNormalTitle,
+#moreThanNormal,
+#lessThanNormalTitle,
+#lessThanNormal,
+#noClassesTitle,
+#noClasses {
+    display: none;
+}
+
+.title {
+    color: brown;
+}
+
+#noTimesTable td,
+#noTimesTable th {
+    border: 1px solid brown;
+    min-width: 150px;
+    text-align: center;
+}

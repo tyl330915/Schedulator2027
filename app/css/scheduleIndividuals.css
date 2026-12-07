@@ -1,0 +1,262 @@
+/* Schedule Individuals page — page-specific rules only (shared styles live in base.css). */
+.column.left {
+    width: 60%;
+}
+
+.column.right {
+    width: 35%;
+    margin: 20px;
+}
+
+#inputMenu {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+#selectDiv {
+    margin-left: 100px;
+}
+
+#facultySelect {
+    font-size: clamp(14px, 1.2vw, 20px);
+    margin-top: 5%;
+}
+
+#graphDiv {
+    margin-left: 5%;
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+}
+
+#chartContainer {
+    width: 300px;
+}
+
+#daysTable {
+    width: 85%;
+    max-height: 70%;
+    text-align: center;
+    font-size: clamp(12px, 1vw, 17px);
+    margin-left: 10%;
+    margin-top: 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    /*Fixed layout + the <colgroup> grid.js emits keeps the five day columns equal here too. */
+    table-layout: fixed;
+}
+
+/*This table is only ~51% of the viewport, so it needs a bigger share than weekGrid's: 11% is
+  ~57px even at a 1024px viewport, enough for the widest label "(W12:15)" (~54px there). */
+#daysTable .timeCol { width: 11%; }
+#daysTable .dayCol { width: auto; }
+#daysTable .dayCell { overflow: hidden; min-width: 0; }
+
+/*Clip the time labels to the slim gutter instead of letting them spill over Monday. */
+#daysTable tr > th:first-child {
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.table-bordered th,
+.table-bordered td {
+    border: 2px solid var(--border) !important;
+}
+
+[data-theme="dark"] .table-bordered th,
+[data-theme="dark"] .table-bordered td {
+    border-color: var(--grid-line-light) !important;
+}
+
+#daysTable tr:nth-child(10) {
+    background-color: var(--bg-soft);
+}
+
+#unschedDiv {
+    display: flex;
+    margin-left: 10%;
+    align-items: left;
+    gap: 20px;
+    font-weight: bold;
+}
+
+#holdingPen {
+    display: flex;
+    justify-content: left;
+    align-items: left;
+    border: 1px solid var(--border);
+    min-height: 25px;
+    width: 50%;
+    border-radius: 10px;
+}
+
+#TYTable,
+#nonClassroomTable {
+    /* The frame is the ONLY outer border; base.css gives every th/td its own 1pt
+       border, which in `separate` border mode renders as a doubled line with a gap
+       on the right. Cell borders below are cleared and redrawn only as internal
+       seams, so the 2px rounded frame hugs the grid cleanly. */
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 2px solid var(--text);
+    text-align: center;
+    font-size: clamp(12px, 1vw, 17px);
+    width: 80%;
+    margin-left: 20px;
+    border-radius: 10px;
+}
+
+/* Internal gridlines only — no outer cell borders, so the frame hugs the grid
+   cleanly and the seams stay visible (var(--grid-border) reads in both themes). */
+#TYTable th,
+#TYTable td,
+#nonClassroomTable th,
+#nonClassroomTable td {
+    border: none;
+}
+
+#TYTable th + th,
+#TYTable td + td,
+#nonClassroomTable th + th,
+#nonClassroomTable td + td {
+    border-left: 1pt solid var(--grid-border);
+}
+
+#TYTable tr + tr th,
+#TYTable tr + tr td,
+#nonClassroomTable tr + tr th,
+#nonClassroomTable tr + tr td {
+    border-top: 1px solid var(--grid-border);
+}
+
+#nonClassroomDiv {
+    display: none;
+}
+
+#TYTable th,
+#nonClassroomTable th {
+    text-align: center;
+}
+
+#TYTable td,
+#nonClassroomTable td {
+    color: brown;
+    font-weight: bold;
+}
+
+#placeCourses {
+    border: 2px solid var(--text);
+    min-height: 80px;
+}
+
+#Changed {
+    color: red;
+}
+
+#firstRow {
+    height: 170px;
+    width: 80%;
+    font-size: clamp(12px, 1vw, 17px);
+}
+
+#email {
+    margin-left: 5%;
+}
+
+#preferencesDiv {
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    margin: 5px;
+    padding: 5px;
+}
+
+#facPrefs1,
+#facPrefs2,
+#facPrefs3 {
+    font-size: clamp(9px, 0.7vw, 13px);
+    text-align: center;
+}
+
+.prefData {
+    font-size: clamp(10px, 0.8vw, 14px);
+    font-weight: bold;
+}
+
+/* Dragger sizing for this view (shared shape lives in base.css) */
+.dragger,
+.sisterDragger {
+    border-radius: 10px;
+    padding-left: 10px;
+    padding-right: 10px;
+    min-width: 100px;
+}
+
+.hybridDragger {
+    background-color: black;
+    color: white;
+    border-radius: 20px;
+    max-width: max-content;
+    min-width: 100px;
+}
+
+.labDragger {
+    color: gold;
+    background-color: gray;
+    border: 1px dashed;
+    border-radius: 25px;
+    min-width: 100px;
+}
+
+.labSister {
+    color: gray;
+    border: 1px dashed;
+    border-radius: 25px;
+}
+
+#explanation {
+    font-size: clamp(10px, 0.8vw, 14px);
+    text-align: left;
+}
+
+.fieldset {
+    text-align: left;
+}
+
+#dream,
+unavail {
+    width: 45%;
+}
+
+.menuOption {
+    font-weight: 500;
+    font-size: 12px;
+    padding: 10px 40px 10px 20px;
+    cursor: pointer;
+}
+
+form {
+    font-size: clamp(12px, 1vw, 17px);
+    margin: auto;
+}
+
+#notesContainer {
+    width: 100%;
+    height: 5%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    margin-top: 20px;
+}
+
+#notesText {
+    width: 80%;
+    font-size: clamp(12px, 1vw, 17px);
+    border-radius: 10px;
+}
+
+#fullOrPart {
+    font-size: clamp(14px, 1.2vw, 20px);
+    font-weight: bold;
+    margin-right: 20px;
+    margin-left: 20px;
+}
