@@ -102,22 +102,11 @@ header {
     padding: 4px 8px;
 }
 
-/* Dark mode: use light text for header backgrounds */
-[data-theme="dark"] #nameDragTable th.course-header {
-    color: #fff;
-}
-
-/* Status background colors - ensure text is readable in both modes */
+/* Status background colors - always use dark text for readability on yellow/green/red */
 #nameDragTable th.course-header[style*="#F3F781"],
 #nameDragTable th.course-header[style*="#A9F5A9"],
 #nameDragTable th.course-header[style*="#F6CECE"] {
     color: #111 !important;
-}
-
-[data-theme="dark"] #nameDragTable th.course-header[style*="#F3F781"],
-[data-theme="dark"] #nameDragTable th.course-header[style*="#A9F5A9"],
-[data-theme="dark"] #nameDragTable th.course-header[style*="#F6CECE"] {
-    color: #fff !important;
 }
 
 #nameDragTable th {
