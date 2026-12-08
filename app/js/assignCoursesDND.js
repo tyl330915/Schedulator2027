@@ -291,8 +291,6 @@ function saveDragData(facName, courseIndex, oldCourse, newCourse, draggerID) {
             });
         });
     });
-
-
 };
 
             if (oldCourse !== "holdingPen" && newCourse !== "holdingPen") {
