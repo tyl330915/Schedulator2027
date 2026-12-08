@@ -12,13 +12,17 @@ function clickEvent(ev) { console.log('clicked item:', ev.target.id); }
 
 addEventToClass('dragger', clickEvent);
 
-function allowDrop(ev) { ev.preventDefault(); }
+function allowDrop(ev) { 
+    ev.preventDefault(); 
+    console.log("allowDrop called on:", ev.target.id, ev.target.className);
+}
 
 function drag(ev) {
     var id = ev.target.id;
-    console.log("ID: ", id);
+    console.log("drag started, ID: ", id);
     ev.dataTransfer.setData("itemid", id);
     var source = id ? document.getElementById(ev.target.id).parentNode.id : '';
+    console.log("drag source (parentNode.id): ", source);
     ev.dataTransfer.setData("source", source);
 }
 
@@ -29,10 +33,18 @@ function drop(ev, target, el) {
     var item = ev.dataTransfer.getData("itemid");
     var data = ev.dataTransfer.getData("text");
 
+    console.log("drop called, item:", item, "target:", target.id, "ev.target:", ev.target.id);
+
     // target is already the correct destination box (passed as `this` from ondrop)
     // Do NOT overwrite it based on ev.target - that points to the dragger, whose parentNode is the SOURCE box
 
-    target.appendChild(document.getElementById(item));
+    var itemEl = document.getElementById(item);
+    if (itemEl) {
+        target.appendChild(itemEl);
+        console.log("appended", item, "to", target.id);
+    } else {
+        console.error("Could not find element with id:", item);
+    }
 
     var startCourse = ev.dataTransfer.getData("source");
     console.log(startCourse);

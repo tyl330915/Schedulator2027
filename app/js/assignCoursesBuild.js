@@ -123,8 +123,7 @@ function makeCourseBoxes(tyCourses, courseByNum) { //THIS MAKES THE DROP AREAS F
         //console.log("Boxid: ", boxID);
 
         box.setAttribute('id', boxID);
-        box.setAttribute('class', 'box');
-        box.setAttribute('class', 'dropTarget');
+        box.setAttribute('class', 'box dropTarget');
         box.setAttribute('ondrop', 'drop(event, this)');
         box.setAttribute('ondragover', "allowDrop(event)");
         //box.onchange = readDragTable;
