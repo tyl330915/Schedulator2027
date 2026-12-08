@@ -282,10 +282,6 @@ function saveDragData(facName, courseIndex, oldCourse, newCourse, draggerID) {
 
                     console.log(CFC[nameIndex]);
 
-                };
-                console.log(CFC[nameIndex]);
-                console.log(cfcCourses);
-
                 saveCFC(CFC, semData);
 
             });
