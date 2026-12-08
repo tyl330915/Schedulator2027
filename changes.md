@@ -1,5 +1,48 @@
 # Changes Made Today
 
+## 38. Section Numbering Redesign (2026-12-07)
+
+### Core Architecture
+- **`schema.js`** — Added `sectionNumbers` array to course record; expanded `semesterData.currSections` to individual section objects `{baseNum, sectionNum, sectionIndex, assignedFaculty}`. Added helpers: `generateSectionNumbers(baseNum, count)`, `parseSectionNumber(fullNum)`, `MAX_SECTIONS_PER_COURSE=40`. Updated normalization functions for full backward compatibility (auto-generates missing `sectionNumbers`, expands old `currSections` format, handles both faculty formats).
+
+### Courses Page (`courses.html`, `courses.js`, `coursesCRUD.js`, `courseEditTable.js`)
+- **Add modal**: New "Number of Sections" dropdown (1-40).
+- **Table display**: Shows section range (e.g., "7 (01-07)").
+- **Edit sections**: Increasing count appends new section numbers; decreasing checks for assigned sections in removed range → modal with faculty names → user confirms.
+- **Delete**: Checks for assigned sections → shows details → user confirms.
+- **CSV import**: Generates `sectionNumbers` from CSV `Sections` column.
+
+### Assign Courses Page (`assignCoursesBuild.js`, `assignCoursesDND.js`, `assignCoursesSingleNames.js`)
+- **One drop box per section** (not per course).
+- **Visual grouping**: Sections grouped by base course with header rows (e.g., COR-110 header → COR-110-01, COR-110-02).
+- **Drag-drop**: Stores full section number in `faculty.currentCourses.num`, updates `semesterData.currSections.assignedFaculty`.
+- **Toast notification**: "Assigned [faculty] to COR-110-03".
+- **Column widths**: 40% left (course), 60% right (drop box).
+- **Left column format**: "COR-100-01: Course Title — Faculty Name" on one line.
+
+### Spreadsheet Page (`spreadsheetSortSchedule.js`)
+- **Removed `addSectionNumbers()` entirely** — no more renumbering on export.
+- Uses stable section numbers from `faculty.currentCourses.num` directly.
+
+### Backup/CSV Import (`backupSpreadsheet.js`, `parseCSV.js`)
+- **Registrar CSV**: Generates `sectionNumbers` from section count; uses full `Section Name` (e.g., "COR-110-01") for faculty assignments.
+- **Course CSV**: Generates `sectionNumbers` from `Sections` column.
+
+### Migration (`currentStorage.js`)
+- Runs **once per semester** on first load after deploy.
+- Detects old format → generates `sectionNumbers`, expands `currSections`, converts `faculty.currentCourses.num` to full section numbers.
+- Sets `_sectionNumberingMigrated` flag to prevent re-running.
+- Handles partial migrations, concurrent tabs, and retries on failure.
+
+### Week Grid / Schedule Individuals
+- Already display `faculty.currentCourses.num` → now shows full section numbers automatically.
+
+### UX Fixes
+- **`assignCourses.css`**: Fixed left column text color in dark mode (uses `var(--text)` instead of hardcoded `#111`).
+- **`assignCourses.css`**: Adjusted column widths to 40%/60%.
+
+---
+
 ## 1. Core bug fixes
 - **surveyParse.js** â€” `available = true` assignment â†’ `=== true` (surveyâ†”faculty link was silently broken); un-commented `prefEmail`; fixed `missingNames.push(...) + "."`).
 - **schedDragAndDrop.js / weekDragAndDrop.js** â€” `currentPerWeek = 2 || â€¦` assignment â†’ `=== 2`.
