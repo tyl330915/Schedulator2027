@@ -1,7 +1,13 @@
 //THIS ATTACHES THE NAMES BOXES TO THE CORRECT COURSE BOX
 function fillCoursesFromHoldings(CFC) {
     console.log("fillCoursesFromHoldings");
-    console.log(CFC);
+    
+    // First, clean up any draggers that might have been misplaced in header cells
+    document.querySelectorAll('#nameDragTable th.course-header .dragger').forEach(function(d) {
+        console.log("Removing misplaced dragger from header:", d.id);
+        d.remove();
+    });
+
     let courseBox, draggerID;
 
     for (var c = 0; c < CFC.length; c++) {
@@ -22,6 +28,10 @@ function fillCoursesFromHoldings(CFC) {
                 if (thisName && thisBox) {
                     // Only append if this is a real box (not a header cell)
                     if (!thisBox.closest('th')) {
+                        // Remove from any parent first if already elsewhere
+                        if (thisName.parentNode) {
+                            thisName.parentNode.removeChild(thisName);
+                        }
                         thisBox.appendChild(thisName);
                     } else {
                         console.warn("Skipping append - thisBox is a header cell");
