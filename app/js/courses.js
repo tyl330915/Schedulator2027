@@ -78,10 +78,30 @@ function showAllCourses() {
             var sem = courseList[index].sem;
             let sections = courseList[index].sections;
             if (!courseList[index].sections) { sections = 0 };
+            
+            // Build section range string for display (e.g., "7 (01-07)")
+            let sectionRange = "";
+            if (sections > 0) {
+                let sectionNumbers = courseList[index].sectionNumbers || [];
+                if (sectionNumbers.length > 0) {
+                    let first = sectionNumbers[0].split("-").pop();
+                    let last = sectionNumbers[sectionNumbers.length - 1].split("-").pop();
+                    sectionRange = ` (${first}-${last})`;
+                }
+            }
 
             //console.log("Div: ", div, "Num: ", num, "Title: ", title, "Loc: ", loc, "method: ", method, "Sem: ", sem);
 
-            allCourseArray.push({ "div": div, "num": num, "title": title, "loc": loc, "method": method, "sem": sem, "sections": sections });
+            allCourseArray.push({ 
+                "div": div, 
+                "num": num, 
+                "title": title, 
+                "loc": loc, 
+                "method": method, 
+                "sem": sem, 
+                "sections": sections,
+                "sectionRange": sectionRange
+            });
 
             ///"Per Week": pWeek, "Class Length": classLength, 
             ///Deleted 8/5/22
@@ -112,29 +132,43 @@ function getCurrentTotalSections(csData) {
                 currRequiredCoursesCount: 0,
                 currSections: [],
                 currProf: "",
-                currSectionCount: 0
+                currSectionCount: 0,
+                registrarMaxPerTimePeriod: 5
             };
         }
 
-        let currentCourses = [];
+        // Expand courses into individual section objects for semesterData.currSections
+        let expandedSections = [];
         let currTotal = 0;
         for (var t = 0; t < csData.length; t++) {
-            // console.log(csData[t].sections, parseInt(csData[t].sections));
-            currTotal += parseInt(csData[t].sections);
-            if (csData[t].sections > 0) {
-                //console.log("Sections: ", csData[t].num, csData[t].sections);
-                let validCourse = csData[t];
-                //console.log(validCourse);
-                currentCourses.push(validCourse);
+            let course = csData[t];
+            let sections = parseInt(course.sections) || 0;
+            currTotal += sections;
+            
+            if (sections > 0) {
+                let sectionNumbers = course.sectionNumbers || [];
+                // If no sectionNumbers yet, generate them (shouldn't happen after normalization, but safety)
+                if (sectionNumbers.length === 0) {
+                    sectionNumbers = generateSectionNumbers(course.num, Math.min(sections, MAX_SECTIONS_PER_COURSE));
+                }
+                for (let i = 0; i < sectionNumbers.length; i++) {
+                    expandedSections.push({
+                        baseNum: course.num,
+                        sectionNum: sectionNumbers[i],
+                        sectionIndex: i + 1,
+                        assignedFaculty: null
+                    });
+                }
             }
         }
+        
         //console.log(currTotal);
         document.getElementById("currentSectionNum").innerText = currTotal;
         let newSemData = {
             currRequiredCoursesCount: currTotal,
-            currSections: currentCourses,
+            currSections: expandedSections,
             currProf: semData.currProf,
-            currSectionCount: semData.currSectionCount,
+            currSectionCount: expandedSections.length,
             registrarMaxPerTimePeriod: semData.registrarMaxPerTimePeriod
         };
         console.log(newSemData);

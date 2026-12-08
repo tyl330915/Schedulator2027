@@ -22,7 +22,8 @@ const Schema = {
             loc: "",
             method: "",
             sem: "",
-            sections: 0
+            sections: 0,
+            sectionNumbers: []
         },
         semesterData: {
             currProf: "",
@@ -64,6 +65,18 @@ function normalizeFacultyList(fac) {
     }
     return fac.map(function(f) {
         f = f || {};
+        let currentCourses = Array.isArray(f.currentCourses) ? f.currentCourses : [];
+        // Normalize each course entry: ensure consistent structure
+        currentCourses = currentCourses.map(cc => {
+            cc = cc || {};
+            return {
+                num: cc.num || "",
+                days: cc.days || "",
+                time: cc.time || "",
+                method: cc.method || "",
+                perWeek: cc.perWeek || 1
+            };
+        });
         return {
             firstName: f.firstName || "",
             lastName: f.lastName || "",
@@ -71,7 +84,7 @@ function normalizeFacultyList(fac) {
             email: f.email || "",
             available: isAvailability(f.available),
             notes: (typeof f.notes === "string") ? f.notes : "",
-            currentCourses: Array.isArray(f.currentCourses) ? f.currentCourses : []
+            currentCourses: currentCourses
         };
     });
 }
@@ -82,6 +95,12 @@ function normalizeCourseList(courses) {
     }
     return courses.map(function(c) {
         c = c || {};
+        let sections = (c.sections !== undefined && c.sections !== null) ? c.sections : 0;
+        let sectionNumbers = Array.isArray(c.sectionNumbers) ? c.sectionNumbers : [];
+        // Auto-generate if missing but sections > 0
+        if (sectionNumbers.length === 0 && sections > 0) {
+            sectionNumbers = generateSectionNumbers(c.num, Math.min(sections, MAX_SECTIONS_PER_COURSE));
+        }
         return {
             div: c.div || "",
             num: c.num || "",
@@ -89,7 +108,8 @@ function normalizeCourseList(courses) {
             loc: c.loc || "",
             method: c.method || c.meth || "",
             sem: c.sem || "",
-            sections: (c.sections !== undefined && c.sections !== null) ? c.sections : 0
+            sections: sections,
+            sectionNumbers: sectionNumbers
         };
     });
 }
@@ -108,11 +128,28 @@ function normalizeSemesterData(sd) {
     if (!sd || Array.isArray(sd)) {
         return defaultSemesterData();
     }
+    
+    let currSections = Array.isArray(sd.currSections) ? sd.currSections : [];
+    
+    // Detect old format and expand
+    if (isOldSemesterDataFormat(sd)) {
+        currSections = expandCourseSectionsToSectionObjects(currSections);
+    }
+    // Ensure new format entries have all required fields
+    else {
+        currSections = currSections.map(s => ({
+            baseNum: s.baseNum || "",
+            sectionNum: s.sectionNum || "",
+            sectionIndex: s.sectionIndex || 0,
+            assignedFaculty: s.assignedFaculty || null
+        }));
+    }
+    
     return {
         currProf: sd.currProf || "",
         currRequiredCoursesCount: sd.currRequiredCoursesCount || 0,
-        currSections: Array.isArray(sd.currSections) ? sd.currSections : [],
-        currSectionCount: sd.currSectionCount || 0,
+        currSections: currSections,
+        currSectionCount: sd.currSectionCount || currSections.length,
         registrarMaxPerTimePeriod: sd.registrarMaxPerTimePeriod || 5
     };
 }
@@ -179,6 +216,74 @@ function duplicateCourseNumberMessage(num) {
         return key + " is already in the course list. Use a different section number for this course.";
     }
     return key + " is already in the course list. If this is a different section, include its section number, e.g. '" + key + "-01'.";
+}
+
+// ========== SECTION NUMBERING HELPERS ==========
+
+const MAX_SECTIONS_PER_COURSE = 40;
+
+// Generate section numbers for a base course number (e.g., "COR-110", 7 -> ["COR-110-01", ..., "COR-110-07"])
+function generateSectionNumbers(baseNum, count) {
+    if (!baseNum || count <= 0) return [];
+    let clamped = Math.min(count, MAX_SECTIONS_PER_COURSE);
+    let result = [];
+    for (let i = 1; i <= clamped; i++) {
+        result.push(baseNum + "-" + String(i).padStart(2, "0"));
+    }
+    return result;
+}
+
+// Parse a full section number into its components
+// "COR-110-01" -> { baseNum: "COR-110", sectionIndex: 1, suffix: "01" }
+function parseSectionNumber(fullNum) {
+    if (!fullNum || typeof fullNum !== "string") {
+        return { baseNum: "", sectionIndex: 0, suffix: "" };
+    }
+    let parts = fullNum.split("-");
+    if (parts.length < 3) {
+        return { baseNum: fullNum, sectionIndex: 0, suffix: "" };
+    }
+    let suffix = parts[parts.length - 1];
+    let sectionIndex = parseInt(suffix, 10) || 0;
+    let baseNum = parts.slice(0, parts.length - 1).join("-");
+    return { baseNum: baseNum, sectionIndex: sectionIndex, suffix: suffix };
+}
+
+// Detect old course format (has sections but no sectionNumbers)
+function isOldCourseFormat(course) {
+    return course && course.sections > 0 && (!course.sectionNumbers || course.sectionNumbers.length === 0);
+}
+
+// Detect old semesterData format (currSections has course-level entries with 'sections' property)
+function isOldSemesterDataFormat(semData) {
+    if (!semData || !Array.isArray(semData.currSections) || semData.currSections.length === 0) return false;
+    return semData.currSections.some(s => s.sections !== undefined && s.sectionNum === undefined);
+}
+
+// Detect old faculty course format (num is base number without section suffix)
+function isOldFacultyCourseFormat(courseEntry) {
+    return courseEntry && courseEntry.num && !courseEntry.num.match(/-\d{2}$/);
+}
+
+// Expand old-format course sections array to new-format section objects
+function expandCourseSectionsToSectionObjects(courseSections) {
+    let result = [];
+    for (let cs of courseSections) {
+        if (!cs.num || !cs.sections) continue;
+        let baseNum = cs.num;
+        let sectionNumbers = (cs.sectionNumbers && cs.sectionNumbers.length > 0)
+            ? cs.sectionNumbers
+            : generateSectionNumbers(baseNum, Math.min(cs.sections, MAX_SECTIONS_PER_COURSE));
+        for (let i = 0; i < sectionNumbers.length; i++) {
+            result.push({
+                baseNum: baseNum,
+                sectionNum: sectionNumbers[i],
+                sectionIndex: i + 1,
+                assignedFaculty: null
+            });
+        }
+    }
+    return result;
 }
 
 //Escape strings before dropping them into innerHTML (see report.js, TableMaker.js, navbar.js).

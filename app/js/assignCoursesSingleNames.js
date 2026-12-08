@@ -55,22 +55,11 @@ function changeBackgroundColor(name) { //CHANGES BACKGROUND COLOR OF DIVS FOR NA
 function getRidOfRedBoxes() {
     //console.log("getRidOfRedBoxes");
 
-    currentStore.getItem("courses", function(err, crses) {
-        let boxArray = [];
-        for (let a = 0; a < crses.length; a++) {
-            //let boxElements = document.getElementsByClassName("box");
-            if (crses[a].sections > 0) {
-                boxArray.push("box" + crses[a].num);
-            }
-        };
-
-        //var allCourseBoxes = Array.from(boxElements);
-        //console.log(boxArray);
-        for (let b = 0; b < boxArray.length; b++) {
-            var relevantBox = document.getElementById(boxArray[b]);
-            relevantBox.style.backgroundColor = "";
-        };
-    });
+    // Get all boxes from the DOM directly since they're now per-section
+    let boxes = document.querySelectorAll('.box');
+    for (let box of boxes) {
+        box.style.backgroundColor = "";
+    };
 };
 
 

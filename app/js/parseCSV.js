@@ -159,6 +159,21 @@ function readCourseCSVFile() {
                         }
                     }
 
+                    // Generate sectionNumbers if sections column exists
+                    if (obj.sections !== undefined && obj.sections !== null && obj.sections !== "") {
+                        let sections = parseInt(obj.sections) || 0;
+                        if (sections > 0) {
+                            obj.sections = Math.min(sections, MAX_SECTIONS_PER_COURSE);
+                            obj.sectionNumbers = generateSectionNumbers(obj.num.toUpperCase(), obj.sections);
+                        } else {
+                            obj.sections = 0;
+                            obj.sectionNumbers = [];
+                        }
+                    } else {
+                        obj.sections = 0;
+                        obj.sectionNumbers = [];
+                    }
+
                     return obj;
                 }).filter(obj => Object.keys(obj).length > 0);
 

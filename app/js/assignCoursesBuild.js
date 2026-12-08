@@ -39,29 +39,72 @@ function tableCreate(CFC) {
             showToast("There seems to be an error here: you may need to go back and fill in how many sections are needed for the courses. Go to 'Input', then 'Sections'.")
         };
 
-        let semesterCourses = semData.currSections;
-        //console.log(semesterCourses);
-        if (!semesterCourses) {
+        let semesterSections = semData.currSections;
+        //console.log(semesterSections);
+        if (!semesterSections || semesterSections.length === 0) {
             showToast("There seems to be an error here: you may need to go back and fill in how many sections are needed for the courses. Go to 'Input', then 'Sections'.")
         }
 
-
-        for (var i = 0; i < semesterCourses.length; i++) {
-            var fullCourse = semesterCourses[i];
-            console.log(fullCourse);
-            courseArray.push(fullCourse);
-            var tr = tbl.insertRow();
-            for (var j = 0; j < 2; j++) {
-                var td = tr.insertCell();
-                td.setAttribute('id', ('cell' + j + i));
-                td.style.border = '1px solid black';
-                //td.setAttribute('title', 'First number is the count of those scheduled. Second number is how many are required. Final number is the difference: a positive number means more are needed, a negative number means that there are too many. Yellow color means there are more needed, red that there are fewer needed, and green is just right.  ');
+        // Group sections by baseNum for visual grouping
+        let sectionsByBase = {};
+        for (let s of semesterSections) {
+            if (!sectionsByBase[s.baseNum]) {
+                sectionsByBase[s.baseNum] = [];
             }
-        };
+            sectionsByBase[s.baseNum].push(s);
+        }
 
+        // Get course details (title, method) for each baseNum
+        currentStore.getItem('courses', function(err, courses) {
+            let courseByNum = {};
+            for (let c of courses) {
+                courseByNum[c.num] = c;
+            }
 
-        document.getElementById('courseNameContainer').appendChild(tbl);
-        makeCourseBoxes(semesterCourses);
+            let rowIndex = 0;
+            // Sort base courses by division then number
+            let sortedBaseNums = Object.keys(sectionsByBase).sort((a, b) => {
+                let ca = courseByNum[a], cb = courseByNum[b];
+                let divA = (ca && ca.div) || "";
+                let divB = (cb && cb.div) || "";
+                let byDiv = divA.toLowerCase().localeCompare(divB.toLowerCase());
+                if (byDiv !== 0) return byDiv;
+                return a.localeCompare(b);
+            });
+
+            for (let baseNum of sortedBaseNums) {
+                let sections = sectionsByBase[baseNum];
+                let course = courseByNum[baseNum];
+                let title = course ? course.title : "";
+                let method = course ? course.method : "";
+                
+                // Add a header row for the base course
+                let headerRow = tbl.insertRow();
+                headerRow.style.backgroundColor = '#f0f0f0';
+                let headerCell = document.createElement('th');
+                headerCell.colSpan = 2;
+                headerCell.style.textAlign = 'left';
+                headerCell.style.padding = '8px';
+                headerCell.innerHTML = `<b>${baseNum}</b> - ${title} (${method})`;
+                headerRow.appendChild(headerCell);
+                
+                // Add rows for each section
+                for (let section of sections) {
+                    courseArray.push(section);
+                    let tr = tbl.insertRow();
+                    for (var j = 0; j < 2; j++) {
+                        var td = tr.insertCell();
+                        td.setAttribute('id', ('cell' + j + rowIndex));
+                        td.style.border = '1px solid black';
+                    }
+                    rowIndex++;
+                }
+            }
+
+            document.getElementById('courseNameContainer').appendChild(tbl);
+            makeCourseBoxes(semesterSections, courseByNum);
+
+        });
 
     });
 
@@ -69,16 +112,15 @@ function tableCreate(CFC) {
 
 };
 
-function makeCourseBoxes(tyCourses) { //THIS MAKES THE DROP AREAS FOR EACH COURSE
+function makeCourseBoxes(tyCourses, courseByNum) { //THIS MAKES THE DROP AREAS FOR EACH COURSE
     console.log('makeCourseBoxes');
 
     //console.table(tyCourses)
 
     for (var i = 0; i < tyCourses.length; i++) {
         var box = document.createElement("div");
-        var boxID = "box" + tyCourses[i].num;
+        var boxID = "box" + tyCourses[i].sectionNum;
         //console.log("Boxid: ", boxID);
-        //var boxID = tyCourses[i].CourseNum;
 
         box.setAttribute('id', boxID);
         box.setAttribute('class', 'box');
@@ -89,20 +131,24 @@ function makeCourseBoxes(tyCourses) { //THIS MAKES THE DROP AREAS FOR EACH COURS
 
         document.getElementById("cell" + "1" + i).appendChild(box);
     };
-    makeCourseDivs(tyCourses);
+    makeCourseDivs(tyCourses, courseByNum);
     ///initialPopulateTable();
     //readDragTable();	
 };
 
-function makeCourseDivs(ttyCourses) {
+function makeCourseDivs(ttyCourses, courseByNum) {
     //MAKE THE COURSE TITLES AND COUNTS FOR THE TABLE
     console.log('makeCourseDivs');
     console.log(ttyCourses);
 
     for (var a = 0; a < ttyCourses.length; a++) {
+        let section = ttyCourses[a];
+        let course = courseByNum[section.baseNum];
+        let title = course ? course.title : "";
+        let assigned = section.assignedFaculty ? ` → ${section.assignedFaculty}` : "";
         //console.log('cell0' + a);
         //console.log(ttyCourses[a], ttyCourses[a].num, ttyCourses[a].sections);
-        document.getElementById('cell0' + a).innerHTML = '<b>' + ttyCourses[a].num + "</b> <br>" + 0 + "/" + ttyCourses[a].sections;
+        document.getElementById('cell0' + a).innerHTML = '<b>' + section.sectionNum + "</b> <br>" + title + assigned;
     };
     //initialPopulateTable(courseArray); //initializes the table
     makeAllNames();

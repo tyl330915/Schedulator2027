@@ -92,32 +92,46 @@ function trashName(item, sCourse) {
     delete element;
 
     currentStore.getItem('faculty', function(err, CFC) {
+        currentStore.getItem('semesterData', function(err, semData) {
 
-        var nameIndex = CFC.map(function(e) { return e.lastName + ", " + e.firstName; }).indexOf(facName);
+            var nameIndex = CFC.map(function(e) { return e.lastName + ", " + e.firstName; }).indexOf(facName);
 
-        console.log(nameIndex);
-        console.table(CFC);
-        if (sCourse === "holdingPen" && CFC[nameIndex].Norm > 0) {
-            if (CFC[nameIndex].Norm > 0) {
-                CFC[nameIndex].Norm = CFC[nameIndex].Norm - 1;
-            };
-        } else {
-            var courseGroup = CFC[nameIndex].TYCourses;
-            console.log(courseGroup);
-            var courseIndex = courseGroup.indexOf(sCourse);
-            CFC[nameIndex].TYCourses.splice(courseIndex, 1);
-            CFC[nameIndex].TYTimes.splice(courseIndex, 1);
-            if (CFC[nameIndex].Norm > 0) {
-                CFC[nameIndex].Norm = CFC[nameIndex].Norm - 1;
-            };
-        };
+            console.log(nameIndex);
+            console.table(CFC);
+            let currentCourses = CFC[nameIndex].currentCourses || [];
+            
+            if (sCourse === "holdingPen") {
+                // Remove from holdingPen - just remove the dragger
+                // The dragger is already removed from DOM above
+                // currentCourses entries with empty num will be cleaned up in saveDragData
+            } else {
+                // Remove from a specific section
+                // Find and remove the currentCourses entry matching this section
+                let courseIdx = currentCourses.findIndex(cc => cc.num === sCourse);
+                if (courseIdx >= 0) {
+                    currentCourses.splice(courseIdx, 1);
+                }
+                // Also clear assignedFaculty in semesterData
+                if (semData && semData.currSections) {
+                    let section = semData.currSections.find(s => s.sectionNum === sCourse);
+                    if (section) {
+                        section.assignedFaculty = null;
+                    }
+                }
+            }
+            CFC[nameIndex].currentCourses = currentCourses;
 
-        currentStore.setItem("faculty", CFC, function(err, facCourses) {
-            console.log(item + "deleted!");
-            document.getElementById("trashAlert").innerHTML = "One " + facName.split(",")[0] + "<br> deleted!";
-            console.log(facCourses[nameIndex].Norm);
+            currentStore.setItem("faculty", CFC, function(err, facCourses) {
+                if (semData) {
+                    currentStore.setItem('semesterData', semData, function(err) {
+                        if (err) console.log("Error saving semesterData:", err);
+                    });
+                }
+                console.log(item + "deleted!");
+                document.getElementById("trashAlert").innerHTML = "One " + facName.split(",")[0] + "<br> deleted!";
+            });
+
         });
-
     });
 };
 
@@ -133,53 +147,148 @@ function saveDragData(facName, courseIndex, oldCourse, newCourse, draggerID) {
     currentStore.getItem('courses', function(err, crses) {
         /// console.table(crses);
         currentStore.getItem('faculty', function(err, CFC) {
+            currentStore.getItem('semesterData', function(err, semData) {
 
-            let newCourseArray = {};
-            var nameIndex = CFC.map(function(e) { return e.lastName + ", " + e.firstName; }).indexOf(facName);
-            console.log(nameIndex);
+                let newCourseArray = {};
+                var nameIndex = CFC.map(function(e) { return e.lastName + ", " + e.firstName; }).indexOf(facName);
+                console.log(nameIndex);
 
 
-            cfcCourses = CFC[nameIndex].currentCourses;
-            if (!cfcCourses) {
-                CFC[nameIndex].currentCourses = [];
                 cfcCourses = CFC[nameIndex].currentCourses;
-            }
-            console.log(cfcCourses);
-
-            //GET THE INDEX OF THE OLD COURSE IN THE LIST OF COURSES FOR THIS PERSON
-            let thisCourseIndex = cfcCourses.findIndex(course => course.num === oldCourse);
-            console.log(CFC[nameIndex]);
-            console.log(newCourse, oldCourse, thisCourseIndex);
-
-            //  let nextCourseIndex = parseInt(courseIndex) - 1;
-
-            let draggerIndex = draggerID.split(".")[1];
-            if (newCourse === oldCourse) {
-                return;
-            }
-
-            if (newCourse === "holdingPen") {
-                console.table("Initial Drop in holdingPen: ", CFC[nameIndex].currentCourses, CFC[nameIndex].index);
-                console.log("Holding Pen", CFC[nameIndex].currentCourses, crses[oldIndex], "courseIndex: " + courseIndex);
-
-                //CFC[nameIndex].currentCourses[thisCourseIndex].num = "holdingPen";
-
-                console.log("Dragger Index: ", draggerIndex);
-                if (draggerIndex) {
-                    cfcCourses[thisCourseIndex].num = "";
-                    cfcCourses[thisCourseIndex].days = "";
-                    cfcCourses[thisCourseIndex].time = "";
-                    cfcCourses[thisCourseIndex].method = "";
-
+                if (!cfcCourses) {
+                    CFC[nameIndex].currentCourses = [];
+                    cfcCourses = CFC[nameIndex].currentCourses;
                 }
-                console.log("cfcCourses: ", cfcCourses);
-                for (let i = cfcCourses.length - 1; i >= 0; i--) {
-                    if (cfcCourses[i].num === "") {
-                        cfcCourses.splice(i, 1);
+                console.log(cfcCourses);
+
+                // GET THE INDEX OF THE OLD COURSE IN THE LIST OF COURSES FOR THIS PERSON
+                // oldCourse/newCourse are now full section numbers (e.g., "COR-110-01")
+                let thisCourseIndex = cfcCourses.findIndex(course => course.num === oldCourse);
+                console.log(CFC[nameIndex]);
+                console.log(newCourse, oldCourse, thisCourseIndex);
+
+                //  let nextCourseIndex = parseInt(courseIndex) - 1;
+
+                let draggerIndex = draggerID.split(".")[1];
+                if (newCourse === oldCourse) {
+                    return;
+                }
+
+                // Helper to get base course number from section number
+                function getBaseNum(sectionNum) {
+                    let parsed = parseSectionNumber(sectionNum);
+                    return parsed.baseNum || sectionNum;
+                }
+
+                // Helper to find course by baseNum
+                function findCourseByBaseNum(baseNum) {
+                    return crses.find(c => c.num === baseNum);
+                }
+
+                if (newCourse === "holdingPen") {
+                    console.table("Initial Drop in holdingPen: ", CFC[nameIndex].currentCourses, CFC[nameIndex].index);
+                    console.log("Holding Pen", CFC[nameIndex].currentCourses, "courseIndex: " + courseIndex);
+
+                    console.log("Dragger Index: ", draggerIndex);
+                    if (draggerIndex && thisCourseIndex >= 0) {
+                        // Clear the assignment in semesterData
+                        if (semData && semData.currSections) {
+                            let section = semData.currSections.find(s => s.sectionNum === oldCourse);
+                            if (section) {
+                                section.assignedFaculty = null;
+                            }
+                        }
+                        cfcCourses[thisCourseIndex].num = "";
+                        cfcCourses[thisCourseIndex].days = "";
+                        cfcCourses[thisCourseIndex].time = "";
+                        cfcCourses[thisCourseIndex].method = "";
                     }
-                }
+                    console.log("cfcCourses: ", cfcCourses);
+                    for (let i = cfcCourses.length - 1; i >= 0; i--) {
+                        if (cfcCourses[i].num === "") {
+                            cfcCourses.splice(i, 1);
+                        }
+                    }
 
-            };
+                };
+
+                if (oldCourse !== "holdingPen" && newCourse !== "holdingPen") {
+                    // Moving from one section to another
+                    let newBaseNum = getBaseNum(newCourse);
+                    let oldBaseNum = getBaseNum(oldCourse);
+                    let newCourseObj = findCourseByBaseNum(newBaseNum);
+                    let oldCourseObj = findCourseByBaseNum(oldBaseNum);
+
+                    console.log("New course, oldCourse: ", newCourse, oldCourse);
+                    console.log("New base, old base: ", newBaseNum, oldBaseNum);
+
+                    // Update semesterData: clear old section's assignedFaculty, set new section's
+                    if (semData && semData.currSections) {
+                        let oldSection = semData.currSections.find(s => s.sectionNum === oldCourse);
+                        if (oldSection) {
+                            oldSection.assignedFaculty = null;
+                        }
+                        let newSection = semData.currSections.find(s => s.sectionNum === newCourse);
+                        if (newSection) {
+                            newSection.assignedFaculty = facName;
+                        }
+                    }
+
+                    if (thisCourseIndex >= 0) {
+                        cfcCourses[thisCourseIndex].num = newCourse;
+                        cfcCourses[thisCourseIndex].days = "";
+                        cfcCourses[thisCourseIndex].time = "";
+                        cfcCourses[thisCourseIndex].method = newCourseObj ? newCourseObj.method : "";
+                    } else if (draggerIndex !== undefined && cfcCourses[draggerIndex]) {
+                        // Dragger was in holdingPen but had an entry
+                        cfcCourses[draggerIndex].num = newCourse;
+                        cfcCourses[draggerIndex].method = newCourseObj ? newCourseObj.method : "";
+                    }
+
+                }
+                if (oldCourse === "holdingPen") {
+                    // Adding from holdingPen to a section
+                    let newBaseNum = getBaseNum(newCourse);
+                    let newCourseObj = findCourseByBaseNum(newBaseNum);
+
+                    console.log("New course, oldCourse: ", newCourse, oldCourse);
+                    console.log("New base: ", newBaseNum);
+
+                    // Update semesterData
+                    if (semData && semData.currSections) {
+                        let newSection = semData.currSections.find(s => s.sectionNum === newCourse);
+                        if (newSection) {
+                            newSection.assignedFaculty = facName;
+                        }
+                    }
+
+                    if (!cfcCourses[draggerIndex]) {
+                        let newEntry = {
+                            "num": newCourse,
+                            "days": "",
+                            "time": "",
+                            "method": newCourseObj ? newCourseObj.method : ""
+                        }
+                        cfcCourses.push(newEntry);
+                    } else {
+                        cfcCourses[draggerIndex].num = newCourse;
+                        cfcCourses[draggerIndex].method = newCourseObj ? newCourseObj.method : "";
+                    }
+
+                    console.log(CFC[nameIndex]);
+
+                };
+                console.log(CFC[nameIndex]);
+                console.log(cfcCourses);
+
+                saveCFC(CFC, semData);
+
+            });
+        });
+    });
+
+
+};
 
             if (oldCourse !== "holdingPen" && newCourse !== "holdingPen") {
                 var csIndex = crses.map(function(e) { return e.num }).indexOf(newCourse);
@@ -235,11 +344,16 @@ function saveDragData(facName, courseIndex, oldCourse, newCourse, draggerID) {
 };
 
 
-function saveCFC(facCs) {
+function saveCFC(facCs, semData) {
     console.log("Saving");
     currentStore.setItem("faculty", facCs, function(err, facCourses) {
         //console.log(facCourses[nameIndex].TYCourses, facCourses[nameIndex].TYTimes);
         //////////cleanCFC(facCourses);
+        if (semData) {
+            currentStore.setItem('semesterData', semData, function(err) {
+                if (err) console.log("Error saving semesterData:", err);
+            });
+        }
         updateDragTable();
     });
 

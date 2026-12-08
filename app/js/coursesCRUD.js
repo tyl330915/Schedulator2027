@@ -32,9 +32,18 @@ function addCourse() {
         var loc = document.getElementById("location").value;
         var method = document.getElementById("method").value;
         var semester = document.getElementById("semester").value;
+        var sections = parseInt(document.getElementById("sections").value) || 0;
+        // Clamp to MAX_SECTIONS_PER_COURSE (40)
+        if (sections > MAX_SECTIONS_PER_COURSE) {
+            sections = MAX_SECTIONS_PER_COURSE;
+            showToast("Maximum sections per course is 40. Value clamped.", "info");
+        }
 
-        console.log(div, courseNum, courseName, loc, method, semester);
+        console.log(div, courseNum, courseName, loc, method, semester, sections);
 
+
+        // Generate section numbers
+        let sectionNumbers = generateSectionNumbers(courseNum, sections);
 
         newCourse = ({
             "div": div,
@@ -43,7 +52,8 @@ function addCourse() {
             "loc": loc,
             "method": method,
             "sem": semester,
-            "sections": 0
+            "sections": sections,
+            "sectionNumbers": sectionNumbers
         });
         console.log(newCourse);
 
@@ -71,8 +81,10 @@ function addCourse() {
         //showToast("Course added: " + courseName);
         let addDiv = document.querySelector('#addModal');
         addDiv.close();
-        //document.getElementById("number").innerHTML = "";
-        //document.getElementById("title").innerHTML = "";
+        // Reset form
+        document.getElementById("number").value = "";
+        document.getElementById("title").value = "";
+        document.getElementById("sections").value = "1";
 
     });
 };
@@ -98,8 +110,41 @@ function deleteCourse() {
         return;
     }
 
-    deleteText.textContent = `Are you sure you want to delete ${selectedText}?`;
-    confirmDelete.showModal();
+    // Check for assigned sections in semesterData
+    currentStore.getItem('semesterData', function(err, semData) {
+        let assignedSections = [];
+        if (semData && semData.currSections) {
+            let courseNum = selectedText.split(" ")[0]; // Get course number from display text
+            // Find the actual course to get its section numbers
+            currentStore.getItem('courses', function(err, courses) {
+                let course = courses[selectedIndex];
+                if (course && course.sectionNumbers) {
+                    for (let sn of course.sectionNumbers) {
+                        let section = semData.currSections.find(s => s.sectionNum === sn);
+                        if (section && section.assignedFaculty) {
+                            assignedSections.push({ sectionNum: sn, faculty: section.assignedFaculty });
+                        }
+                    }
+                }
+                
+                if (assignedSections.length > 0) {
+                    // Show detailed confirmation with assigned sections
+                    let msg = `Course ${selectedText} has ${assignedSections.length} assigned section(s):\n`;
+                    for (let a of assignedSections) {
+                        msg += `  ${a.sectionNum} → ${a.faculty}\n`;
+                    }
+                    msg += "\nDeleting will unassign these sections. Continue?";
+                    deleteText.textContent = msg;
+                } else {
+                    deleteText.textContent = `Are you sure you want to delete ${selectedText}?`;
+                }
+                confirmDelete.showModal();
+            });
+        } else {
+            deleteText.textContent = `Are you sure you want to delete ${selectedText}?`;
+            confirmDelete.showModal();
+        }
+    });
 
     // Assign (not add) the handler so repeated deletes replace it instead of stacking
     // listeners, and so it always uses the current selection rather than a stale one.
@@ -111,6 +156,7 @@ function deleteCourse() {
         currentStore.getItem('courses', function(err, allCourses) {
             let deletedCourse = allCourses[selectedIndex];
             let deletedNum = deletedCourse ? deletedCourse.num : null;
+            let deletedSectionNumbers = deletedCourse ? deletedCourse.sectionNumbers : [];
 
             // Remove the selected course
             allCourses.splice(selectedIndex, 1);
@@ -131,8 +177,11 @@ function deleteCourse() {
 
             // A deleted course must also be removed from every faculty member who was
             // assigned to it, otherwise it lingers as an unscheduled class for them.
-            if (deletedNum) {
-                killZeroSections(deletedNum);
+            // Pass full section numbers for precise cleanup
+            if (deletedSectionNumbers && deletedSectionNumbers.length > 0) {
+                killZeroSections(deletedSectionNumbers);
+            } else if (deletedNum) {
+                killZeroSections([deletedNum]); // fallback for old data
             }
         });
     };
@@ -253,13 +302,15 @@ window.addEventListener('click', function(event) {
 
 //Go through the list of currentCourses,for each person, and check if they have any courses which match the course number. 
 //If so, delete those classes, and consolidate any remaining classes
-function killZeroSections(courseNum) {
+// courseNums can be a string (single base course) or array of full section numbers
+function killZeroSections(courseNums) {
+    let numsToRemove = Array.isArray(courseNums) ? courseNums : [courseNums];
     currentStore.getItem('faculty', function(err, fac) {
         for (let i = 0; i < fac.length; i++) {
             let currentCourses = fac[i].currentCourses;
             if (currentCourses) {
                 for (let j = currentCourses.length - 1; j >= 0; j--) {
-                    if (currentCourses[j].num === courseNum) {
+                    if (numsToRemove.includes(currentCourses[j].num)) {
                         currentCourses.splice(j, 1);
                     }
                 }

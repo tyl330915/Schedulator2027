@@ -20,26 +20,41 @@ function asssembleData() {
             }
             console.table(courses);
 
+            // Build a map from baseNum to course for quick lookup
+            let courseByBaseNum = {};
+            for (let c of courses) {
+                courseByBaseNum[c.num] = c;
+            }
+
             for (let i = 0; i < fac.length; i++) {
                 //console.log(fac[i].currentCourses);
                 if (fac[i].currentCourses) {
 
                     for (let j = 0; j < fac[i].currentCourses.length; j++) {
-                        let currNum = fac[i].currentCourses[j].num;
-                        //let courseLocation = fac[i].currentCourses[j].loc;
-                        //console.log("Fac", fac[i].lastName, fac[i].currentCourses);
-                        //console.log(currNum);
-                        let numIndex = courses.findIndex(obj => obj.num === currNum);
+                        let currSectionNum = fac[i].currentCourses[j].num;
+                        // Parse baseNum from sectionNum (e.g., "COR-110-01" -> "COR-110")
+                        let parsed = parseSectionNumber(currSectionNum);
+                        let baseNum = parsed.baseNum || currSectionNum;
+                        
+                        let numIndex = -1;
+                        // Try exact match first (for backward compatibility with old data)
+                        numIndex = courses.findIndex(obj => obj.num === currSectionNum);
+                        if (numIndex < 0) {
+                            // Try baseNum match
+                            numIndex = courses.findIndex(obj => obj.num === baseNum);
+                        }
+                        
                         // A faculty member can hold a course that is no longer in the courses
                         // list. Skip just that class and keep the export going — previously a
                         // "return" inside this loop aborted the ENTIRE export for one bad row.
                         if (numIndex < 0 || !courses[numIndex]) {
-                            showToast("Could not find " + currNum + " in the list of courses. Please go back and enter it if necessary.");
-                            console.warn("Skipping unknown course in spreadsheet export: " + currNum);
+                            showToast("Could not find " + currSectionNum + " in the list of courses. Please go back and enter it if necessary.");
+                            console.warn("Skipping unknown course in spreadsheet export: " + currSectionNum);
                             continue;
                         }
+                        let course = courses[numIndex];
                         try {
-                            courseLocation = courses[numIndex].loc;
+                            courseLocation = course.loc;
                         } catch (err) {
                             console.log(err);
                         }
@@ -72,9 +87,9 @@ function asssembleData() {
 
                         //Get the current semester and format it 
                         let currSemester = currStore.split(" ")[2] + currStore.split(" ")[1].substring(0, 2).toUpperCase();
-                        let currDivision = courses[numIndex].div;
-                        let currTitle = courses[numIndex].title;
-                        let currMethod = courses[numIndex].method;
+                        let currDivision = course.div;
+                        let currTitle = course.title;
+                        let currMethod = course.method;
                         let currClassroom = "";
                         if (currMethod === "ONLSY") {
                             currClassroom = "VIRT";
@@ -84,7 +99,7 @@ function asssembleData() {
                         }
                         let currPerson = {
                             'division': currDivision,
-                            'num': fac[i].currentCourses[j].num,
+                            'num': currSectionNum,  // Use full section number (already has -01, -02, etc.)
                             'name': fac[i].lastName + ", " + fac[i].firstName,
                             'title': currTitle,
                             'term': currSemester,
@@ -95,7 +110,6 @@ function asssembleData() {
                             'startTime': currStartTime,
                             'endTime': currEndTime,
                             'days': fac[i].currentCourses[j].days
-
 
 
                         }
@@ -170,49 +184,9 @@ function sortDayAndTime(dataArray) {
         }
     });
     // console.table(multiSort);
-    addSectionNumbers(multiSort);
-};
-
-
-// create an async function to sort the array and add a number to each of the nums
-function addSectionNumbers(array) {
-    // Add a dash and a 2-digit number to each of the “num” fields
-    // Create two counters to keep track of the sequential numbers for the -01 and -51 numbers
-    let currentNum, counter01, counter51, counterHybrid, counterOnline;
-
-    // Iterate over the array
-    for (const element of array) {
-        // If the "num" field changes, reset the counters
-        console.log("Element: ", element);
-        if (element.num !== currentNum) {
-            counter01 = 1;
-            counter51 = 51;
-            counterHybrid = 71;
-            counterOnline = 81;
-        }
-        if (element.time === undefined) {
-            element.time = "";
-        }
-        // Update the current "num" value
-        currentNum = element.num;
-
-        if (element.location === "HYBRD") {
-            element.num += "-" + counterHybrid.toString().padStart(2, "0");
-            counterHybrid++;
-        } else if (element.location === "OL") {
-            element.num += "-" + counterOnline.toString().padStart(2, "0");
-            counterOnline++;
-        } else if (element.time === "" || element.time === undefined || (!element.time.includes("Block 7") && !element.time.includes("Block 8") && !element.time.includes("Block 9"))) {
-            element.num += "-" + counter01.toString().padStart(2, "0");
-            counter01++;
-        } else if (element.time.includes("Block 7") || element.time.includes("Block 8") || element.time.includes("Block 9")) {
-            element.num += "-" + counter51.toString().padStart(2, "0");
-            counter51++;
-        }
-    }
-    // console.table(array);
-
-    createFinalForm(array);
+    // Section numbers are now pre-assigned in Courses page and stored in faculty.currentCourses.num
+    // No renumbering needed - use the stable section numbers directly
+    createFinalForm(multiSort);
 };
 
 function createFinalForm(array) {

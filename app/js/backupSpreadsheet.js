@@ -130,9 +130,16 @@ function updateCourseCounts(filteredData, counts) {
             let existingCourse = byNum[key];
             let sectionCount = counts[key] || 0;
 
+            // Generate section numbers
+            let sectionNumbers = generateSectionNumbers(courseNum.toUpperCase(), Math.min(sectionCount, MAX_SECTIONS_PER_COURSE));
+
             if (existingCourse) {
                 if (existingCourse.sections !== sectionCount) {
                     existingCourse.sections = sectionCount;
+                    existingCourse.sectionNumbers = sectionNumbers;
+                    updated++;
+                } else if (!existingCourse.sectionNumbers || existingCourse.sectionNumbers.length === 0) {
+                    existingCourse.sectionNumbers = sectionNumbers;
                     updated++;
                 }
             } else {
@@ -143,7 +150,8 @@ function updateCourseCounts(filteredData, counts) {
                     loc: row["Location"] || "",
                     method: row["Instructional Method"] || "",
                     sem: row["Term"] || "",
-                    sections: sectionCount
+                    sections: sectionCount,
+                    sectionNumbers: sectionNumbers
                 };
                 added++;
             }
@@ -213,11 +221,13 @@ function setFacultyCourses(filteredData) {
             time = ""; //unknown day/time — scheduling views skip classes with an empty time
         }
 
-        let courseNum = courseNumFromSection(row["Section Name"]);
-        if (!courseNum) return;
+        // Use the FULL section name from the registrar CSV (e.g., "COR-110-01")
+        let sectionName = row["Section Name"];
+        if (!sectionName) return;
+        let fullSectionNum = sectionName.trim().toUpperCase();
 
         people[personKey].currentCourses.push({
-            num: courseNum.toUpperCase(),
+            num: fullSectionNum,
             days: days,
             time: time,
             method: method,
