@@ -110,6 +110,8 @@ function tableCreate(CFC) {
                 headerRow.style.backgroundColor = 'var(--bg-soft)';
                 let headerCell = document.createElement('th');
                 headerCell.colSpan = 2;
+                headerCell.className = 'course-header';
+                headerCell.dataset.baseNum = baseNum;
                 headerCell.style.textAlign = 'center';
                 headerCell.style.padding = '8px';
                 headerCell.style.color = 'var(--text)';

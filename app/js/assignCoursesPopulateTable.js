@@ -65,16 +65,19 @@ function updateDragTable() {
             }
         }
 
-        // Update each course header row (th with colspan=2) to show assigned/total
-        // The header rows contain text like "COR-201 - Title (STN)"
-        let headerCells = document.querySelectorAll('#nameDragTable th[colspan="2"]');
+        // Update each course header row to show assigned/total
+        // Header rows have class "course-header" and data-base-num attribute
+        let headerCells = document.querySelectorAll('#nameDragTable th.course-header[data-base-num]');
         for (let headerCell of headerCells) {
-            // Extract baseNum from header text (format: "COR-201 - Title (STN)")
-            let match = headerCell.textContent.match(/^([A-Z]+-\d+)/);
-            if (match) {
-                let baseNum = match[1];
-                let courseData = sectionsByBase[baseNum];
-                if (courseData) {
+            // Only update if header still has original format (contains " - ")
+            // Skip if already updated to "COR-201 7/12" format
+            if (!headerCell.textContent.includes(' - ')) {
+                continue;
+            }
+            // Get baseNum from data attribute (more reliable than parsing text)
+            let baseNum = headerCell.dataset.baseNum;
+            let courseData = sectionsByBase[baseNum];
+            if (courseData) {
                     let assigned = courseData.assigned;
                     let total = courseData.sections.length;
                     // Update header to show baseNum + assigned/total
