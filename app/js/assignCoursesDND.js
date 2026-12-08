@@ -287,59 +287,6 @@ function saveDragData(facName, courseIndex, oldCourse, newCourse, draggerID) {
     });
 };
 
-            if (oldCourse !== "holdingPen" && newCourse !== "holdingPen") {
-                var csIndex = crses.map(function(e) { return e.num }).indexOf(newCourse);
-                var oldIndex = crses.map(function(e) { return e.num }).indexOf(oldCourse);
-
-                console.log("New course, oldCourse: ", newCourse, oldCourse);
-                console.log("csIndex, oldIndex: ", csIndex, oldIndex);
-                console.log("crsrs method: ", newCourse, crses[csIndex].method);
-
-                cfcCourses[thisCourseIndex].num = newCourse;
-                cfcCourses[thisCourseIndex].days = "";
-                cfcCourses[thisCourseIndex].time = "";
-                cfcCourses[thisCourseIndex].method = crses[csIndex].method;
-
-
-            }
-            if (oldCourse === "holdingPen") {
-
-                csIndex = crses.map(function(e) { return e.num }).indexOf(newCourse);
-                console.log("New course, oldCourse: ", newCourse, oldCourse);
-                console.log("csIndex, oldIndex: ", csIndex, oldIndex);
-                console.log("crsrs method: ", newCourse, crses[csIndex].method);
-
-                if (!cfcCourses[draggerIndex]) {
-                    let newEntry = {
-                        "num": newCourse,
-                        "days": "",
-                        "time": "",
-                        "method": crses[csIndex].method
-
-
-                    }
-                    cfcCourses.push(newEntry);
-                } else {
-                    cfcCourses[draggerIndex].num = newCourse;
-                    cfcCourses[draggerIndex].method = crses[csIndex].method;
-                }
-
-                console.log(CFC[nameIndex]);
-
-            };
-            console.log(CFC[nameIndex]);
-            console.log(cfcCourses);
-
-            saveCFC(CFC);
-
-
-
-        });
-    });
-
-
-};
-
 
 function saveCFC(facCs, semData) {
     console.log("Saving");
