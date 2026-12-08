@@ -83,18 +83,13 @@ function updateDragTable() {
         // Header rows have class "course-header" and data-base-num attribute
         let headerCells = document.querySelectorAll('#nameDragTable th.course-header[data-base-num]');
         for (let headerCell of headerCells) {
-            // Only update if header still has original format (contains " - ")
-            // Skip if already updated to "COR-201 7/12" format
-            if (!headerCell.textContent.includes(' - ')) {
-                continue;
-            }
             // Get baseNum from data attribute (more reliable than parsing text)
             let baseNum = headerCell.dataset.baseNum;
             let courseData = sectionsByBase[baseNum];
             if (courseData) {
                 let assigned = courseData.assigned;
                 let total = courseData.sections.length;
-                // Update header to show baseNum + assigned/total
+                // Always update the header content to ensure it's clean
                 headerCell.innerHTML = `<b>${baseNum}</b> <br>${assigned}/${total}`;
 
                 // Color code the header
