@@ -16,6 +16,9 @@ async function openCurrentStore(name) {
         semesterEl.textContent = name || "";
     }
 
+    // Wait for store driver to be ready so normalization wrapper is installed
+    await currentStore.ready();
+
     // === ONE-TIME MIGRATION ===
     await migrateSemesterDataIfNeeded(currentStore, name);
     // ===========================
