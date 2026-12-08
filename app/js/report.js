@@ -188,7 +188,11 @@ function countClasses(array) {
         let classes = array[i].currentCourses;
         if (classes) {
             for (let j = 0; j < classes.length; j++) {
-                let classNum = classes[j].num;
+                //Faculty currentCourses store full section numbers (e.g. HUM-110-01);
+                //count them under the BASE course number (HUM-110) so the Report can
+                //match them against courses[i].num.
+                let parsed = parseSectionNumber(classes[j].num);
+                let classNum = parsed.baseNum || classes[j].num;
                 if (classCount[classNum]) {
                     classCount[classNum]++;
                 } else {
