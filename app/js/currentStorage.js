@@ -102,8 +102,7 @@ async function migrateSemesterDataIfNeeded(store, storeName) {
         console.log(`[Migration] Migrating semester "${storeName}" to section numbering v2...`);
 
         // 1. courses already loaded (normalized with sectionNumbers generated if missing)
-        // Load semData for preserving other fields
-        let semData = await store.getItem('semesterData');
+        // semData already loaded at line 61
         
         // 2. Rebuild semesterData.currSections from courses
         let newCurrSections = [];

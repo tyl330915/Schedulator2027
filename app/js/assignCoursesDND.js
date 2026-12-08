@@ -280,8 +280,6 @@ function saveDragData(facName, courseIndex, oldCourse, newCourse, draggerID) {
                         cfcCourses[draggerIndex].method = newCourseObj ? newCourseObj.method : "";
                     }
 
-                    console.log(CFC[nameIndex]);
-
                 saveCFC(CFC, semData);
 
             });
