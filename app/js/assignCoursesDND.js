@@ -26,17 +26,26 @@ function drag(ev) {
     console.log("drag started, ID: ", id);
     ev.dataTransfer.setData("text/plain", id);
     ev.dataTransfer.setData("itemid", id);
+    ev.dataTransfer.setData("draggerId", id); // Additional key
     var source = id ? dragger.parentNode.id : '';
     console.log("drag source (parentNode.id): ", source);
     ev.dataTransfer.setData("source", source);
+    // Debug: list all dataTransfer types
+    console.log("dataTransfer types:", ev.dataTransfer.types);
 }
 
 
 
 function drop(ev, target, el) {
     ev.preventDefault();
+    // Debug: list all dataTransfer types
+    console.log("drop dataTransfer types:", ev.dataTransfer.types);
+    console.log("drop itemid:", ev.dataTransfer.getData("itemid"));
+    console.log("drop text/plain:", ev.dataTransfer.getData("text/plain"));
+    console.log("drop draggerId:", ev.dataTransfer.getData("draggerId"));
+    
     // Try multiple dataTransfer keys for cross-browser compatibility
-    var item = ev.dataTransfer.getData("itemid") || ev.dataTransfer.getData("text/plain") || ev.dataTransfer.getData("text");
+    var item = ev.dataTransfer.getData("itemid") || ev.dataTransfer.getData("text/plain") || ev.dataTransfer.getData("text") || ev.dataTransfer.getData("draggerId");
     var data = ev.dataTransfer.getData("text");
 
     console.log("drop called, item:", item, "target:", target.id, "ev.target:", ev.target.id);
