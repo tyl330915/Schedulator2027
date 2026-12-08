@@ -11,6 +11,13 @@ async function openCurrentStore(name) {
     currStore = name;
     currentStore = openSemesterStore(name);
 
+    //Remember this semester's name so the Backup page's "All Departments" list can
+    //enumerate stores even on browsers without indexedDB.databases(). No-op when
+    //storeContents.js isn't loaded (everywhere except backup.html).
+    if (typeof rememberStoreName === "function") {
+        rememberStoreName(name);
+    }
+
     let semesterEl = document.getElementById('currentSemester');
     if (semesterEl) {
         semesterEl.textContent = name || "";

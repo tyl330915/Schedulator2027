@@ -32,6 +32,17 @@
             <div id="autoBackupList" class="auto-backup-list"></div>
         </div>
 
+        <div class="card card-wide">
+            <div class="card-emoji">&#128193;</div>
+            <h2>All Departments in This Browser</h2>
+            <p>Every department and semester you have set up on this browser (e.g. COR, EHS and BUS for Fall 2027) is a separate store. This lists what each one contains and can download them all as one collated .json file for offline collation. This is read-only: nothing here changes any store. Stores live per browser and per site (local vs. online), so only stores created here are listed.</p>
+            <div id="storeContentsList" class="auto-backup-list"></div>
+            <div class="card-actions">
+                <button type="button" class="button" onclick="renderStoreContents()">Refresh</button>
+                <button type="button" class="button" onclick="exportAllStores()">Export All Stores (.json)</button>
+            </div>
+        </div>
+
         <div class="card-row">
 
             <div class="card card-full">
@@ -143,6 +154,7 @@
     <script src="../js/parseBlockTime.js"></script>
     <script src="../js/papaparse.js" type="text/javascript" charset="utf-8"></script>
     <script src="../js/backup.js" type="text/javascript" charset="utf-8"></script>
+    <script src="../js/storeContents.js" type="text/javascript" charset="utf-8"></script>
 </body>
 
 </html>
