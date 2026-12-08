@@ -17,10 +17,16 @@ function allowDrop(ev) {
 }
 
 function drag(ev) {
-    var id = ev.target.id;
+    // Find the dragger element (might be ev.target or a parent)
+    var dragger = ev.target;
+    while (dragger && !dragger.classList.contains('dragger')) {
+        dragger = dragger.parentElement;
+    }
+    var id = dragger ? dragger.id : '';
     console.log("drag started, ID: ", id);
+    ev.dataTransfer.setData("text/plain", id);
     ev.dataTransfer.setData("itemid", id);
-    var source = id ? document.getElementById(ev.target.id).parentNode.id : '';
+    var source = id ? dragger.parentNode.id : '';
     console.log("drag source (parentNode.id): ", source);
     ev.dataTransfer.setData("source", source);
 }
@@ -29,7 +35,8 @@ function drag(ev) {
 
 function drop(ev, target, el) {
     ev.preventDefault();
-    var item = ev.dataTransfer.getData("itemid");
+    // Try multiple dataTransfer keys for cross-browser compatibility
+    var item = ev.dataTransfer.getData("itemid") || ev.dataTransfer.getData("text/plain") || ev.dataTransfer.getData("text");
     var data = ev.dataTransfer.getData("text");
 
     console.log("drop called, item:", item, "target:", target.id, "ev.target:", ev.target.id);
