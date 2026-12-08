@@ -32,6 +32,11 @@ function drop(target, e) {
 
     //console.log("CFC: ", CFC);
     var id = e.dataTransfer.getData('id');
+    // Fallback to global storage
+    if (!id && window.currentDragItem) {
+        id = window.currentDragItem;
+        console.log("Using fallback id:", id);
+    }
     console.log("id: ", id);
 
     var parentID = e.target.parentNode.id;
