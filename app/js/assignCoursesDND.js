@@ -46,9 +46,16 @@ function drop(ev, target, el) {
     
     // Try multiple dataTransfer keys for cross-browser compatibility
     var item = ev.dataTransfer.getData("itemid") || ev.dataTransfer.getData("text/plain") || ev.dataTransfer.getData("text") || ev.dataTransfer.getData("draggerId");
+    // Trim whitespace
+    if (item) item = item.trim();
     var data = ev.dataTransfer.getData("text");
 
-    console.log("drop called, item:", item, "target:", target.id, "ev.target:", ev.target.id);
+    console.log("drop called, item:", JSON.stringify(item), "target:", target.id, "ev.target:", ev.target.id);
+
+    if (!item) {
+        console.error("No item in dataTransfer - drag may have been from a different context");
+        return;
+    }
 
     var itemEl = document.getElementById(item);
     if (itemEl) {
