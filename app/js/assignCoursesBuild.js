@@ -14,6 +14,13 @@ let colorArray = [];
 
 
 function startup() {
+    // Attach drag/drop handlers to holdingPen (replaces inline handlers that run before JS loads)
+    var holdingPen = document.getElementById('holdingPen');
+    if (holdingPen) {
+        holdingPen.setAttribute('ondragover', 'allowDrop(event)');
+        holdingPen.setAttribute('ondrop', 'drop(event, this)');
+    }
+    
     currentStore.getItem("faculty", function(err, currFac) {
         tableCreate(currFac);
         pastelColors();
