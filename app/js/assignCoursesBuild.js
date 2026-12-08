@@ -189,7 +189,7 @@ function makeAllNames() {
     let actualLength;
     currentStore.getItem("faculty", function(err, fac) {
         if (!fac) fac = [];
-        //console.table(fac);
+        console.table(fac); // Debug: see raw faculty data
 
         console.log('makeAllNames');
         // console.table(pData);
@@ -197,13 +197,15 @@ function makeAllNames() {
         let nameDivID;
 
         //CHECK TO SEE IF NONE OF THE AVAILABILTY IS TRUE
-        const isAvailable = fac.some(facultyMember => isAvailability(facultyMember.available));
+        // Use fallback check in case normalization hasn't run yet
+        const isAvailable = fac.some(facultyMember => isAvailability(facultyMember.available) || facultyMember.available === "true" || facultyMember.available === "TRUE" || facultyMember.available === true);
+        console.log("isAvailable check:", isAvailable);
         if (!isAvailable) {
             showToast('None of the faculty members are set to "available." Please set at least one faculty member to "available."');
             return;
         } else {
             for (var i = 0; i < fac.length; i++) {
-                if (isAvailability(fac[i].available)) {
+                if (isAvailability(fac[i].available) || fac[i].available === "true" || fac[i].available === "TRUE" || fac[i].available === true) {
 
                     let facCourses = fac[i].currentCourses;
                     if (facCourses) {
