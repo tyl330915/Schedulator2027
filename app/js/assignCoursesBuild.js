@@ -62,6 +62,7 @@ function tableCreate(CFC) {
 
         // Get course details (title, method) for each baseNum
         currentStore.getItem('courses', function(err, courses) {
+            if (!courses) courses = [];
             let courseByNum = {};
             for (let c of courses) {
                 courseByNum[c.num] = c;
@@ -176,6 +177,7 @@ function makeAllNames() {
     //CALCULATES HOW MANY CLASSES EACH PERSON IS SCHEDULED FOR
     let actualLength;
     currentStore.getItem("faculty", function(err, fac) {
+        if (!fac) fac = [];
         //console.table(fac);
 
         console.log('makeAllNames');

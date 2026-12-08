@@ -47,52 +47,59 @@ function updateDragTable() {
     currentStore.getItem("semesterData", function(err, semData) {
         //currentstore.getItem('courses', function(err, courses) {
         console.log(semData);
+        if (!semData || !semData.currSections) {
+            console.log("No semesterData or currSections");
+            return;
+        }
         let currTotalSectionCount = 0;
 
-        let totalCoursesNeededCount = semData.currRequiredCoursesCount;
-        let totalClasses = semData.currSections.length;
-        //console.log(totalCoursesNeededCount, totalClasses, semData.currSections);
+        // Group sections by baseNum to count assigned/needed per course
+        let sectionsByBase = {};
+        for (let s of semData.currSections) {
+            if (!sectionsByBase[s.baseNum]) {
+                sectionsByBase[s.baseNum] = { sections: [], assigned: 0 };
+            }
+            sectionsByBase[s.baseNum].sections.push(s);
+            if (s.assignedFaculty) {
+                sectionsByBase[s.baseNum].assigned++;
+            }
+        }
 
-        for (var i = 0; i < totalClasses; i++) {
-            let courseNum = semData.currSections[i].num;
+        let rowIndex = 0;
+        for (let baseNum in sectionsByBase) {
+            let courseSections = sectionsByBase[baseNum].sections;
+            let assignedCount = sectionsByBase[baseNum].assigned;
+            let totalNeeded = courseSections.length;
+            let courseNum = courseSections[0] ? courseSections[0].sectionNum : baseNum;
             let boxID = "box" + courseNum;
-            //var fubar = document.getElementById('box' + semData[i].currentSections.num).children;
-            //console.log(boxID);
 
-            var fubar = document.getElementById(boxID).children;
+            var fubar = document.getElementById(boxID) ? document.getElementById(boxID).children : [];
 
             var tempList = [];
             for (var j = 0; j < fubar.length; j++) {
                 var tempName = fubar[j].id;
                 var bareName = tempName.split('.')[0];
-
-                //console.log(bareName);
                 tempList.push(bareName);
-
             }
-            //console.log(tempList);
 
             currTotalSectionCount += tempList.length;
 
-
-            let targetCell = document.getElementById('cell0' + i);
+            let targetCell = document.getElementById('cell0' + rowIndex);
             let currSectionsCovered = tempList.length;
-            let sectionsNeeded = semData.currSections[i].sections;
-            // console.log(semData.currSections[i].num, semData.currSections[i].sections);
 
-            targetCell.innerHTML = '<b>' + courseNum + "</b> <br>" + currSectionsCovered + "/" + sectionsNeeded;
+            targetCell.innerHTML = '<b>' + baseNum + "</b> <br>" + currSectionsCovered + "/" + totalNeeded;
 
-            if (currSectionsCovered < sectionsNeeded) {
+            if (currSectionsCovered < totalNeeded) {
                 targetCell.style.backgroundColor = "#F3F781";
             };
-            if (currSectionsCovered === sectionsNeeded) {
+            if (currSectionsCovered === totalNeeded) {
                 targetCell.style.backgroundColor = "#A9F5A9";
             };
-            if (currSectionsCovered > sectionsNeeded) {
+            if (currSectionsCovered > totalNeeded) {
                 targetCell.style.backgroundColor = "#F6CECE";
             };
 
-
+            rowIndex++;
         };
 
 
