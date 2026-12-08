@@ -122,7 +122,7 @@ async function migrateSemesterDataIfNeeded(store, storeName) {
         // 3. Update faculty.currentCourses: convert base num to full section num where possible
         // Strategy: for each faculty course with base num, find matching section in newCurrSections
         // that doesn't have assignedFaculty yet, assign it, and use that sectionNum
-        let faculty = await store.getItem('faculty');
+        // faculty already loaded at line 62
         let sectionAssignmentIndex = {}; // baseNum -> next unassigned section index
         
         for (let f of faculty) {
