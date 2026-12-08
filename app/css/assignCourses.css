@@ -89,6 +89,19 @@ header {
     border-color: var(--grid-line-light) !important;
 }
 
+#nameDragTable {
+    width: 60%;
+    table-layout: fixed;
+}
+
+#nameDragTable th {
+    text-align: left;
+    padding: 6px 4px;
+    background-color: var(--table-header-bg);
+    color: #111;
+    border: 1px solid var(--grid-border);
+}
+
 #nameDragTable td:first-child {
     width: 40%;
     text-align: left;

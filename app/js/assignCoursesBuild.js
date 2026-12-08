@@ -35,7 +35,6 @@ function tableCreate(CFC) {
 
     var body = document.body,
         tbl = document.createElement('table');
-    tbl.style.width = '100%';
     tbl.setAttribute('class', 'nameDragTable');
     tbl.setAttribute('id', 'nameDragTable');
 
@@ -69,6 +68,17 @@ function tableCreate(CFC) {
             }
 
             let rowIndex = 0;
+            
+            // Add column header row
+            let thead = tbl.createTHead();
+            let headerRow = thead.insertRow();
+            let th1 = document.createElement('th');
+            th1.textContent = 'Course';
+            let th2 = document.createElement('th');
+            th2.textContent = 'Faculty Name';
+            headerRow.appendChild(th1);
+            headerRow.appendChild(th2);
+
             // Sort base courses by division then number
             let sortedBaseNums = Object.keys(sectionsByBase).sort((a, b) => {
                 let ca = courseByNum[a], cb = courseByNum[b];
