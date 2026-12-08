@@ -97,11 +97,12 @@ function tableCreate(CFC) {
                 
                 // Add a header row for the base course
                 let headerRow = tbl.insertRow();
-                headerRow.style.backgroundColor = '#f0f0f0';
+                headerRow.style.backgroundColor = 'var(--bg-soft)';
                 let headerCell = document.createElement('th');
                 headerCell.colSpan = 2;
-                headerCell.style.textAlign = 'left';
+                headerCell.style.textAlign = 'center';
                 headerCell.style.padding = '8px';
+                headerCell.style.color = 'var(--text)';
                 headerCell.innerHTML = `<b>${baseNum}</b> - ${title} (${method})`;
                 headerRow.appendChild(headerCell);
                 
