@@ -14,7 +14,6 @@ addEventToClass('dragger', clickEvent);
 
 function allowDrop(ev) { 
     ev.preventDefault(); 
-    console.log("allowDrop called on:", ev.target.id, ev.target.className);
 }
 
 function drag(ev) {
@@ -34,9 +33,6 @@ function drop(ev, target, el) {
     var data = ev.dataTransfer.getData("text");
 
     console.log("drop called, item:", item, "target:", target.id, "ev.target:", ev.target.id);
-
-    // target is already the correct destination box (passed as `this` from ondrop)
-    // Do NOT overwrite it based on ev.target - that points to the dragger, whose parentNode is the SOURCE box
 
     var itemEl = document.getElementById(item);
     if (itemEl) {
