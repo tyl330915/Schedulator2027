@@ -92,13 +92,13 @@ function updateDragTable() {
                 // One-line format: COR-201 (7/12)
                 headerCell.innerHTML = `<b>${baseNum}</b> (${assigned}/${total})`;
 
-                // Color code the header
+                // Color code the header with !important to override other styles
                 if (assigned < total) {
-                    headerCell.style.backgroundColor = "#F3F781";
+                    headerCell.style.setProperty('background-color', "#F3F781", 'important');
                 } else if (assigned === total) {
-                    headerCell.style.backgroundColor = "#A9F5A9";
+                    headerCell.style.setProperty('background-color', "#A9F5A9", 'important');
                 } else {
-                    headerCell.style.backgroundColor = "#F6CECE";
+                    headerCell.style.setProperty('background-color', "#F6CECE", 'important');
                 }
             }
         }
