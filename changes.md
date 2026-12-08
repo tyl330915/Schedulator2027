@@ -451,6 +451,53 @@ At the bottom of the auto-backups card, there is no need for the extra Restore f
 
 ## 60. Week Grid: switching single/double no longer reports "already occupied" for another name (2026-12-06)
 - **Symptom:** on `weekGrid.html`, right-clicking a person's secondary (sister) dragger and choosing "Switch Between Single and Double Classes" popped "The class time at T1:00 is already occupied." whenever the target slot already held *any* other professor's name, even though the Week Grid intentionally allows several names in one time slot.
+- **`rightClick.js`** — `isCellOccupied(cell)` treated any dragger in the target cell as a conflict. It now takes the moving instructor's `shortName` plus the id of the dragger being moved: in the week grid (dragger ids are `ShortName#index/course`) only a dragger whose `#`-prefix matches the *same* instructor counts as occupied, and the moving dragger itself is skipped. In the individual-schedule view (no `shortName`, ids have no `#`) any dragger still counts, preserving its occupancy guard.
+- Both conversion branches now call `isCellOccupied(sisterTarget, context.shortName, selectedDiv)`, so a slot shared with a different name no longer blocks the switch; a genuine conflict with the same instructor's class still shows the toast.
+- Verified (`node --check`): syntax OK; `context.shortName` is populated only in the week view (from `resolveFacultyContext`), so the individual-schedule behaviour is unchanged.
+
+## 61. Section Numbering Redesign + Assign Courses Drag-Drop Fixes (2026-12-07)
+
+### Section Numbering Redesign (Core Architecture)
+- **`schema.js`** — Added `sectionNumbers` array to course record; expanded `semesterData.currSections` to individual section objects `{baseNum, sectionNum, sectionIndex, assignedFaculty}`. Added helpers: `generateSectionNumbers(baseNum, count)`, `parseSectionNumber(fullNum)`, `MAX_SECTIONS_PER_COURSE=40`. Updated normalization functions for full backward compatibility (auto-generates missing `sectionNumbers`, expands old `currSections` format, handles both faculty formats).
+
+### Courses Page (`courses.html`, `courses.js`, `coursesCRUD.js`, `courseEditTable.js`)
+- **Add modal**: New "Number of Sections" dropdown (1-40).
+- **Table display**: Shows section range (e.g., "7 (01-07)").
+- **Edit sections**: Increasing count appends new section numbers; decreasing checks for assigned sections in removed range → modal with faculty names → user confirms.
+- **Delete**: Checks for assigned sections → shows details → user confirms.
+- **CSV import**: Generates `sectionNumbers` from CSV `Sections` column.
+
+### Assign Courses Page (`assignCoursesBuild.js`, `assignCoursesDND.js`, `assignCoursesSingleNames.js`, `assignCourses.html`, `assignCourses.css`)
+- **One drop box per section** (not per course).
+- **Visual grouping**: Sections grouped by base course with header rows (e.g., COR-110 header → COR-110-01, COR-110-02).
+- **Drag-drop**: Stores full section number in `faculty.currentCourses.num`, updates `semesterData.currSections.assignedFaculty`.
+- **Toast notification**: "Assigned [faculty] to COR-110-03".
+- **Column widths**: 40% left (course), 60% right (drop box).
+- **Left column format**: "COR-100-01: Course Title — Faculty Name" on one line.
+- **Dark mode fix**: Left column text uses `var(--text)` instead of hardcoded `#111`.
+- **Drag-drop fixes**:
+  - Fixed malformed HTML structure in `assignCourses.html` (scripts/links moved inside `<head>`).
+  - Moved holdingPen `ondragover`/`ondrop` handlers to JS `startup()` (runs after DOM ready + scripts loaded).
+  - Fixed `drop()` in `assignCoursesDND.js` to use `target` parameter directly instead of incorrectly overwriting with `ev.target.parentNode` (which pointed to source box when dropping on a dragger).
+  - Fixed double `setAttribute('class', ...)` bug that wiped the first class (`box` + `dropTarget` became just `dropTarget`).
+
+### Spreadsheet Page (`spreadsheetSortSchedule.js`)
+- **Removed `addSectionNumbers()` entirely** — no more renumbering on export.
+- Uses stable section numbers from `faculty.currentCourses.num` directly.
+
+### Backup/CSV Import (`backupSpreadsheet.js`, `parseCSV.js`)
+- **Registrar CSV**: Generates `sectionNumbers` from section count; uses full `Section Name` (e.g., "COR-110-01") for faculty assignments.
+- **Course CSV**: Generates `sectionNumbers` from `Sections` column.
+
+### Migration (`currentStorage.js`)
+- Runs **once per semester** on first load after deploy.
+- Detects old format → generates `sectionNumbers`, expands `currSections`, converts `faculty.currentCourses.num` to full section numbers.
+- Sets `_sectionNumberingMigrated` flag to prevent re-running.
+- Handles partial migrations, concurrent tabs, and retries on failure.
+
+### Week Grid / Schedule Individuals
+- Already display `faculty.currentCourses.num` → now shows full section numbers automatically.
+- **Symptom:** on `weekGrid.html`, right-clicking a person's secondary (sister) dragger and choosing "Switch Between Single and Double Classes" popped "The class time at T1:00 is already occupied." whenever the target slot already held *any* other professor's name, even though the Week Grid intentionally allows several names in one time slot.
 - **`rightClick.js`** &#8212; `isCellOccupied(cell)` treated any dragger in the target cell as a conflict. It now takes the moving instructor's `shortName` plus the id of the dragger being moved: in the week grid (dragger ids are `ShortName#index/course`) only a dragger whose `#`-prefix matches the *same* instructor counts as occupied, and the moving dragger itself is skipped. In the individual-schedule view (no `shortName`, ids have no `#`) any dragger still counts, preserving its occupancy guard.
 - Both conversion branches now call `isCellOccupied(sisterTarget, context.shortName, selectedDiv)`, so a slot shared with a different name no longer blocks the switch; a genuine conflict with the same instructor's class still shows the toast.
 - Verified (`node --check`): syntax OK; `context.shortName` is populated only in the week view (from `resolveFacultyContext`), so the individual-schedule behaviour is unchanged.
