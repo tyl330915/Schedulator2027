@@ -96,10 +96,10 @@ header {
 }
 
 #nameDragTable th {
-    text-align: left;
+    text-align: center;
     padding: 6px 4px;
     background-color: var(--table-header-bg);
-    color: #111;
+    color: var(--text);
     border: 1px solid var(--grid-border);
 }
 
@@ -114,6 +114,12 @@ header {
     width: 60%;
     text-align: left;
     vertical-align: top;
+}
+
+/* Dark mode: lighter text for headers */
+[data-theme="dark"] #nameDragTable th,
+[data-theme="dark"] #nameDragTable th[colspan="2"] {
+    color: var(--text);
 }
 
 /* The left course-listing column ("cell0N") gets pale yellow/green/red fills from
