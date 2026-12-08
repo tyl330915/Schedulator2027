@@ -123,10 +123,17 @@ header {
     vertical-align: top;
 }
 
-/* Dark mode: lighter text for headers */
+/* Dark mode: lighter text for headers, except status cells (yellow/green/red) */
 [data-theme="dark"] #nameDragTable th,
 [data-theme="dark"] #nameDragTable th[colspan="2"] {
     color: var(--text);
+}
+
+/* Dark mode: course header rows with status backgrounds need dark text for readability */
+[data-theme="dark"] #nameDragTable th[colspan="2"][style*="background-color: #F3F781"],
+[data-theme="dark"] #nameDragTable th[colspan="2"][style*="background-color: #A9F5A9"],
+[data-theme="dark"] #nameDragTable th[colspan="2"][style*="background-color: #F6CECE"] {
+    color: #111 !important;
 }
 
 /* Light mode: course header rows with status backgrounds need dark text for readability */
