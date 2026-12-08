@@ -2,7 +2,6 @@
 function fillCoursesFromHoldings(CFC) {
     console.log("fillCoursesFromHoldings");
     console.log(CFC);
-    //console.table(courses);
     let courseBox, draggerID;
 
     for (var c = 0; c < CFC.length; c++) {
@@ -15,13 +14,18 @@ function fillCoursesFromHoldings(CFC) {
                 var cCourse = cfcCourses[d].num;
                 var nameID = abName + "." + (d);
                 var boxID = "box" + cCourse;
-                //console.log("cCourse: ", cCourse, nameID, boxID);
+                console.log("fillCoursesFromHoldings: cCourse:", cCourse, "boxID:", boxID, "nameID:", nameID);
                 var thisBox = document.getElementById(boxID);
                 var thisName = document.getElementById(nameID);
-                //console.log(thisBox, thisName);
+                console.log("fillCoursesFromHoldings: thisBox:", thisBox ? thisBox.id : 'null', "thisName:", thisName ? thisName.id : 'null');
 
                 if (thisName && thisBox) {
-                    thisBox.appendChild(thisName);
+                    // Only append if this is a real box (not a header cell)
+                    if (!thisBox.closest('th')) {
+                        thisBox.appendChild(thisName);
+                    } else {
+                        console.warn("Skipping append - thisBox is a header cell");
+                    }
                 };
 
             }
