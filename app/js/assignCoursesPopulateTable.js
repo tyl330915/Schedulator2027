@@ -78,19 +78,18 @@ function updateDragTable() {
             let baseNum = headerCell.dataset.baseNum;
             let courseData = sectionsByBase[baseNum];
             if (courseData) {
-                    let assigned = courseData.assigned;
-                    let total = courseData.sections.length;
-                    // Update header to show baseNum + assigned/total
-                    headerCell.innerHTML = `<b>${baseNum}</b> <br>${assigned}/${total}`;
-                    
-                    // Color code the header
-                    if (assigned < total) {
-                        headerCell.style.backgroundColor = "#F3F781";
-                    } else if (assigned === total) {
-                        headerCell.style.backgroundColor = "#A9F5A9";
-                    } else {
-                        headerCell.style.backgroundColor = "#F6CECE";
-                    }
+                let assigned = courseData.assigned;
+                let total = courseData.sections.length;
+                // Update header to show baseNum + assigned/total
+                headerCell.innerHTML = `<b>${baseNum}</b> <br>${assigned}/${total}`;
+
+                // Color code the header
+                if (assigned < total) {
+                    headerCell.style.backgroundColor = "#F3F781";
+                } else if (assigned === total) {
+                    headerCell.style.backgroundColor = "#A9F5A9";
+                } else {
+                    headerCell.style.backgroundColor = "#F6CECE";
                 }
             }
         }
@@ -100,12 +99,10 @@ function updateDragTable() {
             currTotalSectionCount += sectionsByBase[baseNum].assigned;
         }
 
-
-        semData.currSectionCount = currTotalSectionCount;
         currentStore.setItem('semesterData', semData, function(err) {
-            if (err) { console.log(err) };
+            if (err) { console.log(err); }
             console.log("Course Count updated!");
-        })
+        });
     });
 
 };
