@@ -94,7 +94,6 @@ function trashName(item, sCourse) {
     console.log('length of startCourse:', sCourse.length);
     var nameDiv = document.getElementById(item);
     nameDiv.outerHTML = "";
-    delete element;
 
     currentStore.getItem('faculty', function(err, CFC) {
         currentStore.getItem('semesterData', function(err, semData) {
@@ -273,12 +272,13 @@ function saveDragData(facName, courseIndex, oldCourse, newCourse, draggerID) {
                             "days": "",
                             "time": "",
                             "method": newCourseObj ? newCourseObj.method : ""
-                        }
+                        };
                         cfcCourses.push(newEntry);
                     } else {
                         cfcCourses[draggerIndex].num = newCourse;
                         cfcCourses[draggerIndex].method = newCourseObj ? newCourseObj.method : "";
                     }
+                }
 
                 saveCFC(CFC, semData);
 
@@ -296,9 +296,11 @@ function saveCFC(facCs, semData) {
         if (semData) {
             currentStore.setItem('semesterData', semData, function(err) {
                 if (err) console.log("Error saving semesterData:", err);
+                updateDragTable();
             });
+        } else {
+            updateDragTable();
         }
-        updateDragTable();
     });
 
 };
