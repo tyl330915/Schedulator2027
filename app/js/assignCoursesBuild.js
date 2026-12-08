@@ -90,6 +90,15 @@ function tableCreate(CFC) {
                 return a.localeCompare(b);
             });
 
+            // Build a flat array of sections in the same order as table rows (sorted)
+            let sortedSections = [];
+            for (let baseNum of sortedBaseNums) {
+                let sections = sectionsByBase[baseNum];
+                for (let section of sections) {
+                    sortedSections.push(section);
+                }
+            }
+
             for (let baseNum of sortedBaseNums) {
                 let sections = sectionsByBase[baseNum];
                 let course = courseByNum[baseNum];
@@ -121,7 +130,7 @@ function tableCreate(CFC) {
             }
 
             document.getElementById('courseNameContainer').appendChild(tbl);
-            makeCourseBoxes(semesterSections, courseByNum);
+            makeCourseBoxes(sortedSections, courseByNum);
 
         });
 
