@@ -31,8 +31,13 @@ function drop(target, e) {
     let hour = tId.split(" ")[1] + " " + tId.split(" ")[2];
     console.log('tid: ', tId, "parentID: ", parentID, "id: ", id, "hour: ", hour);
 
-    //PREVENT HYBRID CLASSES FROM GOING INTO WED MORNING SLOTS
-    let idMethod = document.getElementById(id).getAttribute("method");
+    // PREVENT HYBRID CLASSES FROM GOING INTO WED MORNING SLOTS
+    let draggerEl = document.getElementById(id);
+    if (!draggerEl) {
+        console.error("Could not find dragger element with id:", id);
+        return;
+    }
+    let idMethod = draggerEl.getAttribute("method");
     console.log("HYBRID: ", idMethod, tId);
     if (idMethod === "HYB" && (tId === "W 9:00 AM" || tId === "W 12:15 PM")) {
         showToast("Cannot put a hybrid class here.");
