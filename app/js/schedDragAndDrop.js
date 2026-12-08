@@ -1,7 +1,18 @@
 function drag(target, e) {
     console.log("drag", e)
-    e.dataTransfer.setData('id', target.id);
+    console.log("drag target:", target, "id:", target.id);
+    if (target && target.id) {
+        e.dataTransfer.setData('id', target.id);
+    }
 };
+
+// Also attach drag handler to all draggers dynamically
+document.addEventListener('dragstart', function(e) {
+    if (e.target && e.target.classList && e.target.classList.contains('dragger')) {
+        console.log("drag event captured, e.target.id:", e.target.id);
+        e.dataTransfer.setData('id', e.target.id);
+    }
+});
 
 document.addEventListener('dragover', function(event) {
     // Check if the target has the class "Undroppable"
