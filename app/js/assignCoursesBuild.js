@@ -145,10 +145,10 @@ function makeCourseDivs(ttyCourses, courseByNum) {
         let section = ttyCourses[a];
         let course = courseByNum[section.baseNum];
         let title = course ? course.title : "";
-        let assigned = section.assignedFaculty ? ` → ${section.assignedFaculty}` : "";
+        let assigned = section.assignedFaculty ? ` — ${section.assignedFaculty}` : "";
         //console.log('cell0' + a);
         //console.log(ttyCourses[a], ttyCourses[a].num, ttyCourses[a].sections);
-        document.getElementById('cell0' + a).innerHTML = '<b>' + section.sectionNum + "</b> <br>" + title + assigned;
+        document.getElementById('cell0' + a).innerHTML = '<b>' + section.sectionNum + ': ' + title + '</b>' + assigned;
     };
     //initialPopulateTable(courseArray); //initializes the table
     makeAllNames();
