@@ -95,6 +95,31 @@ header {
     margin: 0 auto;
 }
 
+#nameDragTable th.course-header {
+    text-align: left;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 4px 8px;
+}
+
+/* Dark mode: use light text for header backgrounds */
+[data-theme="dark"] #nameDragTable th.course-header {
+    color: #fff;
+}
+
+/* Status background colors - ensure text is readable in both modes */
+#nameDragTable th.course-header[style*="#F3F781"],
+#nameDragTable th.course-header[style*="#A9F5A9"],
+#nameDragTable th.course-header[style*="#F6CECE"] {
+    color: #111 !important;
+}
+
+[data-theme="dark"] #nameDragTable th.course-header[style*="#F3F781"],
+[data-theme="dark"] #nameDragTable th.course-header[style*="#A9F5A9"],
+[data-theme="dark"] #nameDragTable th.course-header[style*="#F6CECE"] {
+    color: #fff !important;
+}
+
 #nameDragTable th {
     text-align: center;
     padding: 6px 4px;

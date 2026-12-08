@@ -79,7 +79,7 @@ function updateDragTable() {
             }
         }
 
-        // Update each course header row to show assigned/total
+        // Update each course header row to show assigned/total on one line
         // Header rows have class "course-header" and data-base-num attribute
         let headerCells = document.querySelectorAll('#nameDragTable th.course-header[data-base-num]');
         for (let headerCell of headerCells) {
@@ -89,8 +89,8 @@ function updateDragTable() {
             if (courseData) {
                 let assigned = courseData.assigned;
                 let total = courseData.sections.length;
-                // Always update the header content to ensure it's clean
-                headerCell.innerHTML = `<b>${baseNum}</b> <br>${assigned}/${total}`;
+                // One-line format: COR-201 (7/12)
+                headerCell.innerHTML = `<b>${baseNum}</b> (${assigned}/${total})`;
 
                 // Color code the header
                 if (assigned < total) {
