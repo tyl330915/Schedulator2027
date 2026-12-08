@@ -65,42 +65,37 @@ function updateDragTable() {
             }
         }
 
-        let rowIndex = 0;
-        for (let baseNum in sectionsByBase) {
-            let courseSections = sectionsByBase[baseNum].sections;
-            let assignedCount = sectionsByBase[baseNum].assigned;
-            let totalNeeded = courseSections.length;
-            let courseNum = courseSections[0] ? courseSections[0].sectionNum : baseNum;
-            let boxID = "box" + courseNum;
-
-            var fubar = document.getElementById(boxID) ? document.getElementById(boxID).children : [];
-
-            var tempList = [];
-            for (var j = 0; j < fubar.length; j++) {
-                var tempName = fubar[j].id;
-                var bareName = tempName.split('.')[0];
-                tempList.push(bareName);
+        // Update each course header row (th with colspan=2) to show assigned/total
+        // The header rows contain text like "COR-201 - Title (STN)"
+        let headerCells = document.querySelectorAll('#nameDragTable th[colspan="2"]');
+        for (let headerCell of headerCells) {
+            // Extract baseNum from header text (format: "COR-201 - Title (STN)")
+            let match = headerCell.textContent.match(/^([A-Z]+-\d+)/);
+            if (match) {
+                let baseNum = match[1];
+                let courseData = sectionsByBase[baseNum];
+                if (courseData) {
+                    let assigned = courseData.assigned;
+                    let total = courseData.sections.length;
+                    // Update header to show baseNum + assigned/total
+                    headerCell.innerHTML = `<b>${baseNum}</b> <br>${assigned}/${total}`;
+                    
+                    // Color code the header
+                    if (assigned < total) {
+                        headerCell.style.backgroundColor = "#F3F781";
+                    } else if (assigned === total) {
+                        headerCell.style.backgroundColor = "#A9F5A9";
+                    } else {
+                        headerCell.style.backgroundColor = "#F6CECE";
+                    }
+                }
             }
+        }
 
-            currTotalSectionCount += tempList.length;
-
-            let targetCell = document.getElementById('cell0' + rowIndex);
-            let currSectionsCovered = tempList.length;
-
-            targetCell.innerHTML = '<b>' + baseNum + "</b> <br>" + currSectionsCovered + "/" + totalNeeded;
-
-            if (currSectionsCovered < totalNeeded) {
-                targetCell.style.backgroundColor = "#F3F781";
-            };
-            if (currSectionsCovered === totalNeeded) {
-                targetCell.style.backgroundColor = "#A9F5A9";
-            };
-            if (currSectionsCovered > totalNeeded) {
-                targetCell.style.backgroundColor = "#F6CECE";
-            };
-
-            rowIndex++;
-        };
+        // Also count total assigned sections for currSectionCount
+        for (let baseNum in sectionsByBase) {
+            currTotalSectionCount += sectionsByBase[baseNum].assigned;
+        }
 
 
         semData.currSectionCount = currTotalSectionCount;
