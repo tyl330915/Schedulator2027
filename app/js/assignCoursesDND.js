@@ -4,6 +4,9 @@ nameCountArray = [];
 colorArray = [];
 parentID = "";
 
+// Store dragged item globally as backup (dataTransfer can be cleared)
+window.currentDragItem = null;
+
 function addEventToClass(cls, fx, node = document, e = 'click') {
     Array.from(node.querySelectorAll('.' + cls)).forEach(elem => elem.addEventListener(e, fx));
 }
@@ -24,13 +27,15 @@ function drag(ev) {
     }
     var id = dragger ? dragger.id.trim() : '';
     console.log("drag started, ID: '", id, "'", "raw:", dragger ? dragger.id : 'null');
+    
+    // Store in global variable as backup
+    window.currentDragItem = id;
     ev.dataTransfer.setData("text/plain", id);
     ev.dataTransfer.setData("itemid", id);
-    ev.dataTransfer.setData("draggerId", id); // Additional key
+    ev.dataTransfer.setData("draggerId", id);
     var source = id ? dragger.parentNode.id : '';
     console.log("drag source (parentNode.id): ", source);
     ev.dataTransfer.setData("source", source);
-    // Debug: list all dataTransfer types
     console.log("dataTransfer types:", ev.dataTransfer.types);
 }
 
@@ -49,6 +54,12 @@ function drop(ev, target, el) {
     // Trim whitespace
     if (item) item = item.trim();
     var data = ev.dataTransfer.getData("text");
+
+    // Fallback to global variable if dataTransfer is empty
+    if (!item && window.currentDragItem) {
+        item = window.currentDragItem;
+        console.log("Using fallback currentDragItem:", item);
+    }
 
     console.log("drop called, item:", JSON.stringify(item), "target:", target.id, "ev.target:", ev.target.id);
 
