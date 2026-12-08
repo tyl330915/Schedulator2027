@@ -105,7 +105,17 @@ function trashName(item, sCourse) {
     currentStore.getItem('faculty', function(err, CFC) {
         currentStore.getItem('semesterData', function(err, semData) {
 
+            if (!CFC || !Array.isArray(CFC)) {
+                console.error("Faculty data not available or not an array:", CFC);
+                return;
+            }
+
             var nameIndex = CFC.map(function(e) { return e.lastName + ", " + e.firstName; }).indexOf(facName);
+
+            if (nameIndex === -1) {
+                console.error("Faculty not found:", facName);
+                return;
+            }
 
             console.log(nameIndex);
             console.table(CFC);
@@ -160,10 +170,19 @@ function saveDragData(facName, courseIndex, oldCourse, newCourse, draggerID) {
         currentStore.getItem('faculty', function(err, CFC) {
             currentStore.getItem('semesterData', function(err, semData) {
 
+                if (!CFC || !Array.isArray(CFC)) {
+                    console.error("Faculty data not available or not an array:", CFC);
+                    return;
+                }
+
                 let newCourseArray = {};
                 var nameIndex = CFC.map(function(e) { return e.lastName + ", " + e.firstName; }).indexOf(facName);
                 console.log(nameIndex);
 
+                if (nameIndex === -1) {
+                    console.error("Faculty not found:", facName);
+                    return;
+                }
 
                 cfcCourses = CFC[nameIndex].currentCourses;
                 if (!cfcCourses) {
