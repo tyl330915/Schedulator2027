@@ -95,9 +95,9 @@ header {
 }
 
 /* The left course-listing column ("cell0N") gets pale yellow/green/red fills from
-   updateDragTable(), so its text must stay black in dark mode like the draggers. */
+   updateDragTable(). Use theme text color for readability in both light/dark modes. */
 [data-theme="dark"] #nameDragTable td:first-child {
-    color: #111;
+    color: var(--text);
 }
 
 #nameDragTable td:nth-child(2) {
