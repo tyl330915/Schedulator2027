@@ -90,8 +90,16 @@ header {
 }
 
 #nameDragTable td:first-child {
-    width: 5%;
-    text-align: center;
+    width: 40%;
+    text-align: left;
+    padding: 4px;
+    vertical-align: top;
+}
+
+#nameDragTable td:nth-child(2) {
+    width: 60%;
+    text-align: left;
+    vertical-align: top;
 }
 
 /* The left course-listing column ("cell0N") gets pale yellow/green/red fills from
