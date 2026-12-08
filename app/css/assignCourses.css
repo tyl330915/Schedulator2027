@@ -122,6 +122,13 @@ header {
     color: var(--text);
 }
 
+/* Dark mode: course header rows with status backgrounds need dark text for readability */
+[data-theme="dark"] #nameDragTable th[colspan="2"][style*="background-color: #F3F781"],
+[data-theme="dark"] #nameDragTable th[colspan="2"][style*="background-color: #A9F5A9"],
+[data-theme="dark"] #nameDragTable th[colspan="2"][style*="background-color: #F6CECE"] {
+    color: #111 !important;
+}
+
 /* The left course-listing column ("cell0N") gets pale yellow/green/red fills from
    updateDragTable(). Use theme text color for readability in both light/dark modes. */
 [data-theme="dark"] #nameDragTable td:first-child {
