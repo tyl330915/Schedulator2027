@@ -2,6 +2,8 @@ function drag(target, e) {
     console.log("drag", e)
     console.log("drag target:", target, "id:", target.id);
     if (target && target.id) {
+        // Store globally as backup
+        window.currentDragItem = target.id;
         e.dataTransfer.setData('id', target.id);
     }
 };
@@ -10,7 +12,12 @@ function drag(target, e) {
 document.addEventListener('dragstart', function(e) {
     if (e.target && e.target.classList && e.target.classList.contains('dragger')) {
         console.log("drag event captured, e.target.id:", e.target.id);
+        window.currentDragItem = e.target.id;
+        // Set multiple formats for better compatibility
+        e.dataTransfer.setData('text/plain', e.target.id);
         e.dataTransfer.setData('id', e.target.id);
+        e.dataTransfer.setData('application/x-dragger-id', e.target.id);
+        console.log("dataTransfer set, types:", e.dataTransfer.types);
     }
 });
 
