@@ -29,11 +29,8 @@ function drop(ev, target, el) {
     var item = ev.dataTransfer.getData("itemid");
     var data = ev.dataTransfer.getData("text");
 
-    if (ev.target.id.indexOf('box') < 0 && ev.target.id.indexOf(',') > -1) {
-        target = ev.target.parentNode;
-        console.log(target.id);
-
-    };
+    // target is already the correct destination box (passed as `this` from ondrop)
+    // Do NOT overwrite it based on ev.target - that points to the dragger, whose parentNode is the SOURCE box
 
     target.appendChild(document.getElementById(item));
 
