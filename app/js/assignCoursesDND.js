@@ -22,8 +22,8 @@ function drag(ev) {
     while (dragger && !dragger.classList.contains('dragger')) {
         dragger = dragger.parentElement;
     }
-    var id = dragger ? dragger.id : '';
-    console.log("drag started, ID: ", id);
+    var id = dragger ? dragger.id.trim() : '';
+    console.log("drag started, ID: '", id, "'", "raw:", dragger ? dragger.id : 'null');
     ev.dataTransfer.setData("text/plain", id);
     ev.dataTransfer.setData("itemid", id);
     ev.dataTransfer.setData("draggerId", id); // Additional key
