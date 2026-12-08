@@ -2,6 +2,9 @@
 #dataContainer {
     margin-left: 60px !important;
     margin-right: 60px !important;
+    /* Report is plain text lists — a fixed, comfortable size reads well on
+       laptops and small screens (vw sizing would shrink exactly there). */
+    font-size: 18px;
 }
 
 #missingTimes,
@@ -26,6 +29,7 @@
 
 .title {
     color: brown;
+    font-size: 20px;
 }
 
 #noTimesTable td,
