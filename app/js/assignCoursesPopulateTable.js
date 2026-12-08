@@ -92,13 +92,19 @@ function updateDragTable() {
                 // One-line format: COR-201 (7/12)
                 headerCell.innerHTML = `<b>${baseNum}</b> (${assigned}/${total})`;
 
-                // Color code the header with !important to override other styles
+                // Color code the header and add status-type class for CSS targeting
                 if (assigned < total) {
-                    headerCell.style.setProperty('background-color', "#F3F781", 'important');
+                    headerCell.style.backgroundColor = "#F3F781";
+                    headerCell.classList.add('status-pending');
+                    headerCell.classList.remove('status-full', 'status-over');
                 } else if (assigned === total) {
-                    headerCell.style.setProperty('background-color', "#A9F5A9", 'important');
+                    headerCell.style.backgroundColor = "#A9F5A9";
+                    headerCell.classList.add('status-full');
+                    headerCell.classList.remove('status-pending', 'status-over');
                 } else {
-                    headerCell.style.setProperty('background-color', "#F6CECE", 'important');
+                    headerCell.style.backgroundColor = "#F6CECE";
+                    headerCell.classList.add('status-over');
+                    headerCell.classList.remove('status-pending', 'status-full');
                 }
             }
         }

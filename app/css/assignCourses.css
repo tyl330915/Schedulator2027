@@ -129,17 +129,17 @@ header {
     color: var(--text);
 }
 
-/* Dark mode: course header rows with status backgrounds need dark text for readability */
-[data-theme="dark"] #nameDragTable th[colspan="2"][style*="background-color: #F3F781"],
-[data-theme="dark"] #nameDragTable th[colspan="2"][style*="background-color: #A9F5A9"],
-[data-theme="dark"] #nameDragTable th[colspan="2"][style*="background-color: #F6CECE"] {
+/* Status header cells: dark text for readability on yellow/green/red */
+#nameDragTable th.status-pending,
+#nameDragTable th.status-full,
+#nameDragTable th.status-over {
     color: #111 !important;
 }
 
-/* Light mode: course header rows with status backgrounds need dark text for readability */
-#nameDragTable th[colspan="2"][style*="#F3F781"],
-#nameDragTable th[colspan="2"][style*="#A9F5A9"],
-#nameDragTable th[colspan="2"][style*="#F6CECE"] {
+/* Dark mode: status header cells keep dark text on light backgrounds */
+[data-theme="dark"] #nameDragTable th.status-pending,
+[data-theme="dark"] #nameDragTable th.status-full,
+[data-theme="dark"] #nameDragTable th.status-over {
     color: #111 !important;
 }
 
