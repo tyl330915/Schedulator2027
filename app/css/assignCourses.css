@@ -92,10 +92,11 @@ header {
 #nameDragTable {
     width: 60%;
     table-layout: fixed;
+    margin: 0 auto;
 }
 
 #nameDragTable th {
-    text-align: center;
+    text-align: left;
     padding: 6px 4px;
     background-color: var(--table-header-bg);
     color: #111;
@@ -104,14 +105,14 @@ header {
 
 #nameDragTable td:first-child {
     width: 40%;
-    text-align: center;
+    text-align: left;
     padding: 4px;
     vertical-align: top;
 }
 
 #nameDragTable td:nth-child(2) {
     width: 60%;
-    text-align: center;
+    text-align: left;
     vertical-align: top;
 }
 
