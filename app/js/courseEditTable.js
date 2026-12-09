@@ -64,15 +64,7 @@ function generateTable(dataList, headers, containerId) {
         // Set initial value from data
         sectionsSelect.value = data.sections || 0;
         
-        // Add section range display, gaps visible (e.g., "01-04, 06-10")
-        const rangeDisplay = document.createElement('span');
-        rangeDisplay.className = 'section-range';
-        rangeDisplay.style.marginLeft = '8px';
-        rangeDisplay.style.fontSize = '0.85em';
-        rangeDisplay.style.color = '#666';
-        rangeDisplay.textContent = compactSectionRange(data.sectionNumbers);
         sectionsCell.appendChild(sectionsSelect);
-        sectionsCell.appendChild(rangeDisplay);
 
         sectionsSelect.addEventListener('change', () => {
             //get index of changed element

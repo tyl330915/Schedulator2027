@@ -78,28 +78,16 @@ function showAllCourses() {
             var sem = courseList[index].sem;
             let sections = courseList[index].sections;
             if (!courseList[index].sections) { sections = 0 };
-            
-            // Build section range string for display (e.g., "7 (01-07)")
-            let sectionRange = "";
-            if (sections > 0) {
-                let sectionNumbers = courseList[index].sectionNumbers || [];
-                if (sectionNumbers.length > 0) {
-                    let first = sectionNumbers[0].split("-").pop();
-                    let last = sectionNumbers[sectionNumbers.length - 1].split("-").pop();
-                    sectionRange = ` (${first}-${last})`;
-                }
-            }
 
             //console.log("Div: ", div, "Num: ", num, "Title: ", title, "Loc: ", loc, "method: ", method, "Sem: ", sem);
 
             //Carry the FULL stored record onto the row (shallow copy), not a hand-picked
             //subset: the section-count editor reads AND writes these objects, so any field
             //left off (e.g. sectionNumbers) would be wiped on the next table save.
-            //method keeps the old-CSV shim; sections the 0-fallback; sectionRange is display-only.
+            //method keeps the old-CSV shim; sections the 0-fallback.
             allCourseArray.push(Object.assign({}, courseList[index], {
                 "method": method,
-                "sections": sections,
-                "sectionRange": sectionRange
+                "sections": sections
             }));
 
             ///"Per Week": pWeek, "Class Length": classLength, 
