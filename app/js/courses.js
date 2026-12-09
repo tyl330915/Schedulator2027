@@ -163,6 +163,10 @@ function getCurrentTotalSections(csData) {
         }
         
         //console.log(currTotal);
+        //Rebuilding currSections must NOT wipe who teaches what: carry each section's
+        //assignedFaculty over from the previous list by sectionNum. Removed sections
+        //drop out naturally; added/gap-refilled sections start unassigned.
+        preserveAssignedFaculty(semData.currSections, expandedSections);
         document.getElementById("currentSectionNum").innerText = currTotal;
         let newSemData = {
             currRequiredCoursesCount: currTotal,

@@ -88,3 +88,34 @@ select {
 select {
     font-size: clamp(14px, 1.2vw, 20px);
 }
+/* ---------- Remove-a-section dialog (courseEditTable.js) ---------- */
+.remove-section-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 50vh;
+    overflow-y: auto;
+    margin: 10px 0;
+    text-align: left;
+}
+
+.remove-section-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    color: var(--text);
+}
+
+.remove-section-option:hover {
+    background-color: var(--input-bg);
+}
+
+.remove-section-error {
+    color: #b00020;
+    font-weight: 600;
+    min-height: 1em;
+}

@@ -64,15 +64,13 @@ function generateTable(dataList, headers, containerId) {
         // Set initial value from data
         sectionsSelect.value = data.sections || 0;
         
-        // Add section range display (e.g., "01-07")
+        // Add section range display, gaps visible (e.g., "01-04, 06-10")
         const rangeDisplay = document.createElement('span');
         rangeDisplay.className = 'section-range';
         rangeDisplay.style.marginLeft = '8px';
         rangeDisplay.style.fontSize = '0.85em';
         rangeDisplay.style.color = '#666';
-        if (data.sectionRange) {
-            rangeDisplay.textContent = data.sectionRange;
-        }
+        rangeDisplay.textContent = compactSectionRange(data.sectionNumbers);
         sectionsCell.appendChild(sectionsSelect);
         sectionsCell.appendChild(rangeDisplay);
 
@@ -95,69 +93,17 @@ function generateTable(dataList, headers, containerId) {
             // Handle section count change
             if (newSections !== oldSections) {
                 if (newSections > oldSections) {
-                    // Increasing: append new section numbers
-                    let existingSectionNumbers = dataList[index].sectionNumbers || [];
-                    let newSectionNumbers = generateSectionNumbers(courseNum, newSections);
-                    dataList[index].sectionNumbers = newSectionNumbers;
+                    // Increasing: stable numbering — fill the LOWEST unused numbers first
+                    // (gaps left by earlier removals), then continue past the maximum.
+                    // Existing numbers are never regenerated or renumbered.
+                    let existing = dataList[index].sectionNumbers || [];
+                    let additions = appendSectionNumbers(courseNum, existing, newSections - oldSections);
+                    dataList[index].sectionNumbers = existing.concat(additions);
                 } else if (newSections < oldSections) {
-                    // Decreasing: check for assigned sections in the range being removed
-                    let sectionNumbers = dataList[index].sectionNumbers || [];
-                    let sectionsToRemove = sectionNumbers.slice(newSections); // sections being removed
-                    
-                    // Check if any of these sections have assigned faculty
-                    currentStore.getItem('semesterData', function(err, semData) {
-                        let assignedInRemoved = [];
-                        if (semData && semData.currSections) {
-                            for (let sn of sectionsToRemove) {
-                                let section = semData.currSections.find(s => s.sectionNum === sn);
-                                if (section && section.assignedFaculty) {
-                                    assignedInRemoved.push({ sectionNum: sn, faculty: section.assignedFaculty });
-                                }
-                            }
-                        }
-                        
-                        if (assignedInRemoved.length > 0) {
-                            // Show modal asking user what to do
-                            let msg = `Reducing sections from ${oldSections} to ${newSections} will affect ${assignedInRemoved.length} assigned section(s):\n`;
-                            for (let a of assignedInRemoved) {
-                                msg += `  ${a.sectionNum} → ${a.faculty}\n`;
-                            }
-                            msg += "\nUnassign these sections and continue?";
-                            
-                            if (confirm(msg)) {
-                                // Unassign and proceed
-                                currentStore.getItem('faculty', function(err, fac) {
-                                    for (let f of fac) {
-                                        if (f.currentCourses) {
-                                            f.currentCourses = f.currentCourses.filter(cc => !sectionsToRemove.includes(cc.num));
-                                        }
-                                    }
-                                    currentStore.setItem('faculty', fac, function(err) {
-                                        if (!err) {
-                                            // Remove from semesterData
-                                            if (semData && semData.currSections) {
-                                                semData.currSections = semData.currSections.filter(s => !sectionsToRemove.includes(s.sectionNum));
-                                                currentStore.setItem('semesterData', semData);
-                                            }
-                                            // Update sectionNumbers and save
-                                            dataList[index].sectionNumbers = sectionNumbers.slice(0, newSections);
-                                            dataList[index].sections = newSections;
-                                            saveData(dataList);
-                                        }
-                                    });
-                                });
-                            } else {
-                                // Revert dropdown
-                                sectionsSelect.value = oldSections;
-                            }
-                        } else {
-                            // No assignments in removed sections, just truncate
-                            dataList[index].sectionNumbers = sectionNumbers.slice(0, newSections);
-                            dataList[index].sections = newSections;
-                            saveData(dataList);
-                        }
-                    });
-                    return; // saveData will be called after async check
+                    // Decreasing: ask WHICH section to remove, leaving a numbering gap
+                    sectionsSelect.value = oldSections; // revert until the removal is confirmed
+                    removeSectionFlow(dataList, index, newSections, sectionsSelect);
+                    return; // saveData happens after the modal flow completes
                 } else {
                     // newSections === 0, remove all
                     if (oldSections > 0) {
@@ -310,5 +256,87 @@ function makeEditable(td, courseData, entryIndex, cellIndex) {
 
         console.log(courseData[actualIndex]);
         saveData(courseData);
+    });
+}
+//SECTION-COUNT REDUCTION: ask the user WHICH section to remove (radio list showing each
+//section and who teaches it). Stable numbering: the remaining numbers keep their values
+//(a gap is left where the section was); later increases refill the lowest gap first.
+//Reducing by more than one chains the modal once per removed section.
+function removeSectionFlow(dataList, index, targetCount, sectionsSelect) {
+    let course = dataList[index];
+    currentStore.getItem('semesterData', function (err, semData) {
+        let assigned = {};
+        if (semData && Array.isArray(semData.currSections)) {
+            semData.currSections.forEach(function (s) {
+                if (s && s.sectionNum && s.assignedFaculty) {
+                    assigned[s.sectionNum] = s.assignedFaculty;
+                }
+            });
+        }
+
+        let modal = document.getElementById('removeSectionModal');
+        let listDiv = document.getElementById('removeSectionList');
+        let textEl = document.getElementById('removeSectionText');
+        let errEl = document.getElementById('removeSectionError');
+        let yesBtn = document.getElementById('removeSectionYes');
+        let noBtn = document.getElementById('removeSectionNo');
+        if (!modal || !listDiv || !yesBtn || !noBtn) {
+            // Markup missing: fail safe by refusing the change rather than guessing.
+            showToast('Section-removal dialog is missing; count unchanged.', 'error');
+            sectionsSelect.value = course.sections;
+            return;
+        }
+
+        function finish() {
+            modal.close();
+            saveData(dataList); // rebuilds currSections (assignments preserved) and re-renders
+            showToast(course.num + ' now has ' + course.sections + ' sections; remaining numbers unchanged.', 'success');
+        }
+
+        function openStep() {
+            let nums = course.sectionNumbers || [];
+            let needed = nums.length - targetCount;
+            if (needed <= 0) {
+                course.sections = nums.length;
+                finish();
+                return;
+            }
+            textEl.textContent = 'Reducing ' + course.num + ' to ' + targetCount +
+                ' sections. Choose the section to remove (' + needed + ' more to remove):';
+            errEl.textContent = '';
+            listDiv.innerHTML = '';
+            nums.forEach(function (sn) {
+                let label = document.createElement('label');
+                label.className = 'remove-section-option';
+                let radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = 'removeSectionChoice';
+                radio.value = sn;
+                label.appendChild(radio);
+                label.appendChild(document.createTextNode('  ' + sn + ' — ' + (assigned[sn] ? assigned[sn] : '(unassigned)')));
+                listDiv.appendChild(label);
+            });
+
+            yesBtn.onclick = function () {
+                let chosen = listDiv.querySelector('input[name="removeSectionChoice"]:checked');
+                if (!chosen) {
+                    errEl.textContent = 'Please select a section to remove.';
+                    return;
+                }
+                let removedNum = chosen.value;
+                course.sectionNumbers = nums.filter(function (x) { return x !== removedNum; });
+                course.sections = course.sectionNumbers.length;
+                // The removed section must also leave any faculty member's schedule.
+                killZeroSections([removedNum]);
+                openStep(); // chain until the target count is reached, then save once
+            };
+            noBtn.onclick = function () {
+                modal.close();
+                sectionsSelect.value = course.sections; // nothing changed
+            };
+            modal.showModal();
+        }
+
+        openStep();
     });
 }

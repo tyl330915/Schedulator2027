@@ -249,6 +249,88 @@ function parseSectionNumber(fullNum) {
     return { baseNum: baseNum, sectionIndex: sectionIndex, suffix: suffix };
 }
 
+//Numbers for ADDED sections: stable numbering means existing numbers never change,
+//so new sections reuse the LOWEST unused number (filling gaps left by removals)
+//and only continue past the maximum when there are no gaps. Never mutates `existing`.
+//Returns only the numbers to ADD, e.g. (["C-01","C-03"], +2) -> ["C-02","C-04"].
+function appendSectionNumbers(baseNum, existing, addCount) {
+    if (!baseNum || !addCount || addCount <= 0) {
+        return [];
+    }
+    let used = new Set();
+    (Array.isArray(existing) ? existing : []).forEach(function (sn) {
+        let parsed = parseSectionNumber(sn);
+        if (parsed.sectionIndex > 0) {
+            used.add(parsed.sectionIndex);
+        }
+    });
+    let added = [];
+    let candidate = 1;
+    while (added.length < addCount && used.size + added.length < MAX_SECTIONS_PER_COURSE + 1) {
+        if (!used.has(candidate)) {
+            added.push(baseNum + "-" + String(candidate).padStart(2, "0"));
+        }
+        candidate++;
+        if (candidate > MAX_SECTIONS_PER_COURSE * 10) {
+            break; //defensive: cannot happen with the used.size guard above
+        }
+    }
+    return added;
+}
+
+//Compact display of a course's section numbers, gaps visible:
+//["C-01","C-02","C-03","C-05","C-07","C-08"] -> "01-03, 05, 07-08"
+function compactSectionRange(sectionNumbers) {
+    if (!Array.isArray(sectionNumbers) || sectionNumbers.length === 0) {
+        return "";
+    }
+    let indexes = sectionNumbers.map(function (sn) {
+        return parseSectionNumber(sn).sectionIndex;
+    }).filter(function (n) { return n > 0; }).sort(function (a, b) { return a - b; });
+    if (indexes.length === 0) {
+        return "";
+    }
+    let parts = [];
+    let start = indexes[0];
+    let prev = indexes[0];
+    for (let i = 1; i <= indexes.length; i++) {
+        if (i < indexes.length && indexes[i] === prev + 1) {
+            prev = indexes[i];
+        } else {
+            parts.push(start === prev ? backupPad2(start) : backupPad2(start) + "-" + backupPad2(prev));
+            if (i < indexes.length) {
+                start = indexes[i];
+                prev = indexes[i];
+            }
+        }
+    }
+    return parts.join(", ");
+}
+
+//When currSections is rebuilt from the courses list (courses.js getCurrentTotalSections),
+//carry each section's assignedFaculty over from the previous list by sectionNum, so an
+//ordinary courses-page save can never wipe who teaches what. Old-format entries (course
+//objects with a `sections` count and no sectionNum) carry nothing.
+function preserveAssignedFaculty(oldCurrSections, newCurrSections) {
+    if (!Array.isArray(newCurrSections)) {
+        return newCurrSections;
+    }
+    let byNum = {};
+    if (Array.isArray(oldCurrSections)) {
+        oldCurrSections.forEach(function (s) {
+            if (s && s.sectionNum && s.assignedFaculty) {
+                byNum[s.sectionNum] = s.assignedFaculty;
+            }
+        });
+    }
+    newCurrSections.forEach(function (s) {
+        if (s && s.sectionNum) {
+            s.assignedFaculty = (s.sectionNum in byNum) ? byNum[s.sectionNum] : (s.assignedFaculty || null);
+        }
+    });
+    return newCurrSections;
+}
+
 // Detect old course format (has sections but no sectionNumbers)
 function isOldCourseFormat(course) {
     return course && course.sections > 0 && (!course.sectionNumbers || course.sectionNumbers.length === 0);
