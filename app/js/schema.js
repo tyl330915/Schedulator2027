@@ -826,9 +826,12 @@ async function restoreCollatedBackup(payload) {
 
 // ========== ORPHAN CLEANUP (course-list changes vs. faculty assignments) ==========
 
-//Every course number that still exists: each course's own number plus every one of its
-//stable section numbers, normalized via courseNumberKey (trim + upper-case). This is the
-//"master data" index a faculty currentCourses entry must match to stay alive.
+//Every course number that still exists. For a course WITH stable section numbers, ONLY those
+//section numbers are valid — its bare base number was superseded by them, so old faculty
+//entries pointing at the bare number (pre-numbering relics, e.g. "CDS-180" alongside
+//"CDS-180-01…") are orphans. A course WITHOUT sectionNumbers keeps its bare base number
+//valid (legacy/0-section data). All keys normalized via courseNumberKey (trim + upper-case).
+//This is the "master data" index a faculty currentCourses entry must match to stay alive.
 function buildValidCourseNumSet(courses) {
     let valid = new Set();
     if (!Array.isArray(courses)) {
@@ -838,16 +841,20 @@ function buildValidCourseNumSet(courses) {
         if (!c) {
             return;
         }
-        let base = courseNumberKey(c.num);
-        if (base) {
-            valid.add(base);
-        }
-        (Array.isArray(c.sectionNumbers) ? c.sectionNumbers : []).forEach(function (sn) {
-            let key = courseNumberKey(sn);
-            if (key) {
-                valid.add(key);
+        let sectionNumbers = Array.isArray(c.sectionNumbers) ? c.sectionNumbers : [];
+        if (sectionNumbers.length > 0) {
+            sectionNumbers.forEach(function (sn) {
+                let key = courseNumberKey(sn);
+                if (key) {
+                    valid.add(key);
+                }
+            });
+        } else {
+            let base = courseNumberKey(c.num);
+            if (base) {
+                valid.add(base);
             }
-        });
+        }
     });
     return valid;
 }

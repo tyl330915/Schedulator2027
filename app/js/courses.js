@@ -54,6 +54,11 @@ function showAllCourses() {
         console.table(courseList);
         //console.log(courseList[0]);
 
+        //Proactive master-data tidy-up on load: sweep any faculty course links pointing at
+        //numbers that no longer exist (deleted/replaced courses, pre-numbering bare-base
+        //relics). No-op write unless something was actually removed.
+        cleanupOrphanFacultyCourses(courseList);
+
         var lastCrs = "";
         var cCount = 0;
         var arr = [];

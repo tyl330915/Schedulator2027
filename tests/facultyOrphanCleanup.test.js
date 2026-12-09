@@ -22,22 +22,38 @@ async function test(name, fn) {
 
 (async function () {
 
-    await test('valid number set collects base numbers and every section number', function () {
+    await test('valid number set: sections always valid; bare base valid only without sections', function () {
         const set = sandbox.buildValidCourseNumSet([
             { num: 'COR-100', sectionNumbers: ['COR-100-01', 'COR-100-02'] },
             { num: 'COR-110', sections: 2, sectionNumbers: [] }
         ]);
-        assert.ok(set.has('COR-100'));
         assert.ok(set.has('COR-100-01'));
         assert.ok(set.has('COR-100-02'));
-        assert.ok(set.has('COR-110'), 'base number always valid');
-        assert.strictEqual(set.size, 4);
+        assert.ok(set.has('COR-110'), 'course without sectionNumbers keeps its bare base number');
+        assert.strictEqual(set.has('COR-100'), false, 'base of a sectioned course is superseded by its section numbers');
+        assert.strictEqual(set.size, 3);
     });
 
     await test('matching is trimmed and case-insensitive', function () {
-        const set = sandbox.buildValidCourseNumSet([{ num: ' cor-100 ', sectionNumbers: ['COR-100-01'] }]);
-        assert.ok(set.has('COR-100'));
-        assert.ok(set.has('COR-100-01'));
+        const set = sandbox.buildValidCourseNumSet([{ num: ' cor-100 ', sectionNumbers: [' cor-100-01 '], sections: 1 }]);
+        assert.ok(set.has('COR-100-01'), 'section numbers trimmed + upper-cased');
+        assert.strictEqual(set.size, 1);
+    });
+
+    await test('bare-base entries of sectioned courses are orphans (the CDS-180 case)', function () {
+        const fac = [{
+            lastName: 'Avery', firstName: 'One',
+            currentCourses: [
+                { num: 'CDS-180', days: 'M/TH', time: 'Block 1: 8:30 AM-9:45 AM', method: 'STN', perWeek: 2 },
+                { num: 'CDS-180-03', days: 'T/F', time: 'Block 1: 8:30 AM-9:45 AM', method: 'STN', perWeek: 2 }
+            ]
+        }];
+        const valid = sandbox.buildValidCourseNumSet([
+            { num: 'CDS-180', sectionNumbers: ['CDS-180-01', 'CDS-180-02', 'CDS-180-03'] }
+        ]);
+        const removed = sandbox.removeOrphanFacultyCourses(fac, valid);
+        assert.strictEqual(removed, 1, 'old bare CDS-180 entry removed');
+        assert.deepEqual(fac[0].currentCourses.map(c => c.num), ['CDS-180-03']);
     });
 
     await test('orphaned entries are removed, valid ones kept, count returned', function () {
