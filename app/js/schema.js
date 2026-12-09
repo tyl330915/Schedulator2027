@@ -736,3 +736,93 @@ async function deleteBackupSnapshot(store, iso) {
     await store.setItem(AUTO_BACKUP_META_KEY, meta);
     document.dispatchEvent(new CustomEvent("autoBackupsChanged"));
 }
+
+// ========== CROSS-INSTANCE IMPORT (collated "all departments" export) ==========
+
+//Validate a parsed uploaded file as a collated all-departments export (the file produced by
+//the Backup page's "Export All Stores"). Returns {valid, stores:[{name, counts}]} — valid only
+//when at least one named entry holds at least one application key. Pure, so it can decide the
+//confirm-dialog text before anything is written.
+function collatedImportPlan(payload) {
+    let invalid = { valid: false, stores: [] };
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+        return invalid;
+    }
+    if (payload._type !== "schedulator-collated" || !payload.stores || typeof payload.stores !== "object" || Array.isArray(payload.stores)) {
+        return invalid;
+    }
+    let stores = [];
+    for (let name in payload.stores) {
+        if (!Object.prototype.hasOwnProperty.call(payload.stores, name)) {
+            continue;
+        }
+        if (!name || typeof name !== "string") {
+            continue;
+        }
+        let rec = payload.stores[name];
+        if (!rec || typeof rec !== "object" || Array.isArray(rec)) {
+            continue;
+        }
+        let hasAppKey = Schema.keys.some(function (k) { return rec[k] !== undefined; });
+        if (!hasAppKey) {
+            continue;
+        }
+        stores.push({
+            name: name,
+            counts: {
+                faculty: Array.isArray(rec.faculty) ? rec.faculty.length : 0,
+                courses: Array.isArray(rec.courses) ? rec.courses.length : 0,
+                sections: (rec.semesterData && Array.isArray(rec.semesterData.currSections)) ? rec.semesterData.currSections.length : 0,
+                prefs: Array.isArray(rec.facultyPreferences) ? rec.facultyPreferences.length : 0
+            }
+        });
+    }
+    return { valid: stores.length > 0, stores: stores };
+}
+
+//Import every semester store from a collated payload into THIS browser. Each store is written
+//to the localforage instance NAMED for it (openSemesterStore), so the data lands where this
+//instance's Home page would look for it. Before overwriting a store that already holds data,
+//a safety auto-backup snapshot of the existing data is taken (same mechanism as the 30-minute
+//backups), so an accidental import is reversible. Returns {imported:[names], skipped:[names]}.
+async function restoreCollatedBackup(payload) {
+    let out = { imported: [], skipped: [] };
+    let plan = collatedImportPlan(payload);
+    if (!plan.valid) {
+        return out;
+    }
+    for (let i = 0; i < plan.stores.length; i++) {
+        let name = plan.stores[i].name;
+        try {
+            //Reuse the page's open instance for the matching semester so its read cache stays coherent.
+            let store = (typeof currStore !== "undefined" && currStore === name && typeof currentStore !== "undefined" && currentStore)
+                ? currentStore
+                : openSemesterStore(name);
+            if (typeof rememberStoreName === "function") {
+                rememberStoreName(name);
+            }
+
+            //Safety snapshot when the target already holds application data.
+            let keys = await store.keys();
+            let hasData = keys.some(function (k) { return Schema.keys.indexOf(k) !== -1; });
+            if (hasData) {
+                await takeBackupSnapshot(store, name, Date.now(),
+                    backupDepartment(name) + " pre-import backup saved.");
+            }
+
+            let rec = payload.stores[name];
+            for (let j = 0; j < Schema.keys.length; j++) {
+                let key = Schema.keys[j];
+                if (rec[key] !== undefined) {
+                    await store.setItem(key, rec[key]);
+                }
+            }
+            out.imported.push(name);
+        } catch (err) {
+            console.log("Could not import " + name + ":", err);
+            out.skipped.push(name);
+        }
+    }
+    document.dispatchEvent(new CustomEvent("autoBackupsChanged"));
+    return out;
+}

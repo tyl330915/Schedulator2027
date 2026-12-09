@@ -442,6 +442,41 @@ async function restoreSelectedBackup() {
             if (msg) msg.textContent = 'That file is not a valid Schedulator backup.';
             return;
         }
+
+        //A collated "all departments" export (from the Backup page of ANOTHER instance of
+        //Schedulator — other browser/origin/computer) imports EVERY semester it contains,
+        //each into its own named store. Per-store department guards do not apply here: the
+        //file is an explicit whole-instance migration, and every overwrite gets a safety
+        //auto-backup first (restoreCollatedBackup in schema.js).
+        if (parsed && parsed._type === 'schedulator-collated') {
+            let plan = collatedImportPlan(parsed);
+            if (!plan.valid) {
+                if (msg) msg.textContent = 'That file does not contain any Schedulator semester data.';
+                return;
+            }
+            let lines = plan.stores.map(function (s) {
+                return '  \u2022 ' + s.name + ' \u2014 ' + s.counts.faculty + ' faculty, ' +
+                    s.counts.courses + ' courses, ' + s.counts.sections + ' sections';
+            });
+            let ok = confirm('Import ' + plan.stores.length + ' semester' + (plan.stores.length === 1 ? '' : 's') +
+                ' from another instance of Schedulator?\n\n' + lines.join('\n') +
+                '\n\nEach semester is written to its own store here; if a semester already exists in this browser, its current data is replaced (a safety auto-backup of it is saved first).' +
+                '\n\nImport now?');
+            if (!ok) {
+                return;
+            }
+            let out = await restoreCollatedBackup(parsed);
+            if (out.imported.length === 0) {
+                if (msg) msg.textContent = 'Nothing could be imported from that file.';
+                showToast('Import failed: no semester stores were written.', 'error');
+                return;
+            }
+            showToast('Imported ' + out.imported.length + ' semester' + (out.imported.length === 1 ? '' : 's') +
+                (out.skipped.length ? ' (' + out.skipped.length + ' skipped)' : '') + '.', 'success');
+            afterRestore(true);
+            return;
+        }
+
         //Hard block across departments; a different semester of the same department is
         //allowed, but only through the warning confirmation below.
         if (backupDepartmentDiffers(parsed, target.name)) {
@@ -529,6 +564,12 @@ async function showRestoreFileNotice() {
     if (backupDepartmentDiffers(parsed, target.name)) {
         msg.textContent = 'Cannot restore here. ' + backupMismatchMessage(parsed, target.name) +
             ' Course lists cannot be moved between departments.';
+    } else if (parsed && parsed._type === 'schedulator-collated') {
+        let plan = collatedImportPlan(parsed);
+        msg.textContent = plan.valid
+            ? 'This is an all-departments export with ' + plan.stores.length + ' semester' + (plan.stores.length === 1 ? '' : 's') +
+              ' (' + plan.stores.map(function (s) { return s.name; }).join(', ') + '). Press "Restore Selected" to import ' + (plan.stores.length === 1 ? 'it' : 'them all') + '.'
+            : 'That file does not contain any Schedulator semester data.';
     } else if (backupStoreDiffers(parsed, target.name)) {
         msg.textContent = 'Warning: ' + backupMismatchMessage(parsed, target.name) +
             ' You can still restore it, but it will replace the data now in ' + target.name + '.';
