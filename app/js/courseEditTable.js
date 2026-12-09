@@ -98,7 +98,11 @@ function generateTable(dataList, headers, containerId) {
                     // Existing numbers are never regenerated or renumbered.
                     let existing = dataList[index].sectionNumbers || [];
                     let additions = appendSectionNumbers(courseNum, existing, newSections - oldSections);
-                    dataList[index].sectionNumbers = existing.concat(additions);
+                    //Keep the list in numeric order so positional sectionIndex stays coherent
+                    //when a gap refill (e.g. 01) is appended after higher numbers.
+                    dataList[index].sectionNumbers = existing.concat(additions).sort(function (a, b) {
+                        return parseSectionNumber(a).sectionIndex - parseSectionNumber(b).sectionIndex;
+                    });
                 } else if (newSections < oldSections) {
                     // Decreasing: ask WHICH section to remove, leaving a numbering gap
                     sectionsSelect.value = oldSections; // revert until the removal is confirmed
@@ -295,6 +299,12 @@ function removeSectionFlow(dataList, index, targetCount, sectionsSelect) {
 
         function openStep() {
             let nums = course.sectionNumbers || [];
+            if (nums.length === 0 && (course.sections || 0) > 0) {
+                //Drift guard: a course with sections must always have its stable numbers.
+                //Never let a missing list turn a reduction into an instant zeroing.
+                nums = generateSectionNumbers(course.num, Math.min(course.sections, MAX_SECTIONS_PER_COURSE));
+                course.sectionNumbers = nums;
+            }
             let needed = nums.length - targetCount;
             if (needed <= 0) {
                 course.sections = nums.length;

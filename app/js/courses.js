@@ -92,16 +92,15 @@ function showAllCourses() {
 
             //console.log("Div: ", div, "Num: ", num, "Title: ", title, "Loc: ", loc, "method: ", method, "Sem: ", sem);
 
-            allCourseArray.push({ 
-                "div": div, 
-                "num": num, 
-                "title": title, 
-                "loc": loc, 
-                "method": method, 
-                "sem": sem, 
+            //Carry the FULL stored record onto the row (shallow copy), not a hand-picked
+            //subset: the section-count editor reads AND writes these objects, so any field
+            //left off (e.g. sectionNumbers) would be wiped on the next table save.
+            //method keeps the old-CSV shim; sections the 0-fallback; sectionRange is display-only.
+            allCourseArray.push(Object.assign({}, courseList[index], {
+                "method": method,
                 "sections": sections,
                 "sectionRange": sectionRange
-            });
+            }));
 
             ///"Per Week": pWeek, "Class Length": classLength, 
             ///Deleted 8/5/22
