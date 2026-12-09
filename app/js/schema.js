@@ -798,9 +798,6 @@ async function restoreCollatedBackup(payload) {
             let store = (typeof currStore !== "undefined" && currStore === name && typeof currentStore !== "undefined" && currentStore)
                 ? currentStore
                 : openSemesterStore(name);
-            if (typeof rememberStoreName === "function") {
-                rememberStoreName(name);
-            }
 
             //Safety snapshot when the target already holds application data.
             let keys = await store.keys();

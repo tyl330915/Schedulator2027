@@ -18,7 +18,7 @@ The user deploys through GitHub Pages from `master`, so push after committing. L
 
 - JS touched: `node --check <file>` for each, then run the test suites:
   - `node tests/report.countClasses.test.js`
-  - `node tests/storeContents.collate.test.js`
+  - `node tests/collatedImport.test.js`
   - `node tests/sectionNumbers.helpers.test.js`
   - `node tests/courseReduceSection.test.js`
 - New logic worth regression-testing gets a `vm`-sandbox test in `tests/` (real source files, stubbed DOM/store — follow the existing harnesses). Watch tests fail first (TDD), then pass.
