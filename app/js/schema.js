@@ -823,3 +823,63 @@ async function restoreCollatedBackup(payload) {
     document.dispatchEvent(new CustomEvent("autoBackupsChanged"));
     return out;
 }
+
+// ========== ORPHAN CLEANUP (course-list changes vs. faculty assignments) ==========
+
+//Every course number that still exists: each course's own number plus every one of its
+//stable section numbers, normalized via courseNumberKey (trim + upper-case). This is the
+//"master data" index a faculty currentCourses entry must match to stay alive.
+function buildValidCourseNumSet(courses) {
+    let valid = new Set();
+    if (!Array.isArray(courses)) {
+        return valid;
+    }
+    courses.forEach(function (c) {
+        if (!c) {
+            return;
+        }
+        let base = courseNumberKey(c.num);
+        if (base) {
+            valid.add(base);
+        }
+        (Array.isArray(c.sectionNumbers) ? c.sectionNumbers : []).forEach(function (sn) {
+            let key = courseNumberKey(sn);
+            if (key) {
+                valid.add(key);
+            }
+        });
+    });
+    return valid;
+}
+
+//Remove every faculty currentCourses entry whose num is NOT in the valid set (i.e. the
+//course was deleted, renamed, or replaced by a re-import). This drops the orphaned class
+//WITH its days/time/method link. Matching is case-insensitive; surviving entries are left
+//untouched; a faculty member left with nothing has currentCourses deleted outright (same
+//shape killZeroSections leaves). Returns the number of orphaned entries removed.
+function removeOrphanFacultyCourses(faculty, validNums) {
+    //An EMPTY valid set is meaningful (no courses left -> every link is an orphan);
+    //only a missing set cleans nothing, so a bad caller can't wipe data by accident.
+    if (!Array.isArray(faculty) || !(validNums instanceof Set)) {
+        return 0;
+    }
+    let removed = 0;
+    faculty.forEach(function (f) {
+        if (!f || !Array.isArray(f.currentCourses)) {
+            return;
+        }
+        let kept = f.currentCourses.filter(function (cc) {
+            let ok = cc && cc.num && validNums.has(courseNumberKey(cc.num));
+            if (!ok) {
+                removed++;
+            }
+            return ok;
+        });
+        if (kept.length > 0) {
+            f.currentCourses = kept;
+        } else {
+            delete f.currentCourses;
+        }
+    });
+    return removed;
+}

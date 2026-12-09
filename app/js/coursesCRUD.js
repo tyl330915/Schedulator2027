@@ -202,11 +202,42 @@ function saveData(data) {
             // Regenerate the table
             generateTable(data, tableHeaders, 'courseTable');
 
+            //Master-data tidy-up: the saved course list is now the truth about which
+            //courses/sections exist. Any faculty currentCourses entry pointing at a
+            //course that was deleted, renamed, or dropped by a list replacement is an
+            //orphan — remove it along with its days/time/method link. Runs on EVERY
+            //courses-page save (delete, CSV import, inline edits, section changes).
+            cleanupOrphanFacultyCourses(data);
+
         }
         generateDeleteSelect(data);
         getCurrentTotalSections(data);
 
 
+    });
+};
+
+//Strip orphaned course links from every faculty member after a course-list change.
+//semesterData.currSections needs no separate pass here: getCurrentTotalSections rebuilds
+//it from the saved list (with assignments carried by sectionNum), so deleted courses'
+//sections drop out of it naturally.
+function cleanupOrphanFacultyCourses(savedCourses) {
+    let validNums = buildValidCourseNumSet(savedCourses);
+    currentStore.getItem('faculty', function(err, fac) {
+        if (err || !Array.isArray(fac)) {
+            return;
+        }
+        let removed = removeOrphanFacultyCourses(fac, validNums);
+        if (removed > 0) {
+            currentStore.setItem('faculty', fac, function(err2) {
+                if (err2) {
+                    console.log(err2);
+                } else {
+                    showToast('Removed ' + removed + ' stale course link' + (removed === 1 ? '' : 's') +
+                        ' (from deleted courses) in the faculty data.', 'info');
+                }
+            });
+        }
     });
 };
 
