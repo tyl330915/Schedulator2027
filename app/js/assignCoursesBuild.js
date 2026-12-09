@@ -114,7 +114,9 @@ function tableCreate(CFC) {
                 headerCell.dataset.baseNum = baseNum;
                 headerCell.style.textAlign = 'center';
                 headerCell.style.padding = '8px';
-                headerCell.style.color = 'var(--text)';
+                //Course headers get pale status fills (yellow/green/red) — their text must
+                //stay black in BOTH themes (var(--text) flips to white in dark mode).
+                headerCell.style.color = '#111';
                 headerCell.innerHTML = `<b>${baseNum}</b> - ${title} (${method})`;
                 headerRow.appendChild(headerCell);
                 

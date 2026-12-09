@@ -95,58 +95,18 @@ header {
     margin: 0 auto;
 }
 
-#nameDragTable th.course-header {
-    text-align: left;
-    font-size: 12px;
-    font-weight: bold;
-    padding: 4px 8px;
-}
 
-#nameDragTable th {
-    text-align: center;
-    padding: 6px 4px;
-    background-color: var(--table-header-bg);
-    color: var(--text);
-    border: 1px solid var(--grid-border);
-}
-
-#nameDragTable td:first-child {
-    width: 40%;
-    text-align: left;
-    padding: 4px;
-    vertical-align: top;
-}
-
-#nameDragTable td:nth-child(2) {
-    width: 60%;
-    text-align: left;
-    vertical-align: top;
-}
-
-/* Dark mode: lighter text for headers, except status cells (yellow/green/red) */
-[data-theme="dark"] #nameDragTable th,
-[data-theme="dark"] #nameDragTable th[colspan="2"] {
-    color: var(--text);
-}
-
-/* Status header cells: dark text for readability on yellow/green/red */
-#nameDragTable th.status-pending,
-#nameDragTable th.status-full,
-#nameDragTable th.status-over {
-    color: #111 !important;
-}
-
-/* Dark mode: status header cells keep dark text on light backgrounds */
-[data-theme="dark"] #nameDragTable th.status-pending,
-[data-theme="dark"] #nameDragTable th.status-full,
-[data-theme="dark"] #nameDragTable th.status-over {
-    color: #111 !important;
-}
 
 /* The left course-listing column ("cell0N") gets pale yellow/green/red fills from
    updateDragTable(). Use theme text color for readability in both light/dark modes. */
 [data-theme="dark"] #nameDragTable td:first-child {
     color: var(--text);
+}
+
+/* Course header bands (COR-110 (7/12)) always carry pale status fills, so their text
+   stays black in BOTH themes. !important beats the inline style set at creation. */
+#nameDragTable th.course-header {
+    color: #111 !important;
 }
 
 #nameDragTable td:nth-child(2) {
