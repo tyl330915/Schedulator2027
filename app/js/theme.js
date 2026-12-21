@@ -5,18 +5,12 @@
     var THEME_KEY = 'schedulator-theme';
 
     function currentTheme() {
-        try {
-            return localStorage.getItem(THEME_KEY) || 'light';
-        } catch (e) {
-            return 'light';
-        }
+        return storage.getLocal(THEME_KEY) || 'light';
     }
 
     function applyTheme(theme) {
         document.documentElement.setAttribute('data-theme', theme);
-        try {
-            localStorage.setItem(THEME_KEY, theme);
-        } catch (e) { /* private mode etc. — ignore */ }
+        storage.setLocal(THEME_KEY, theme);
 
         var btn = document.getElementById('themeToggle');
         if (btn) {

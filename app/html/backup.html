@@ -2,6 +2,7 @@
 <html>
 
 <script src="../js/localforage.js" type="text/javascript" charset="utf-8"></script>
+<script src="../js/storage.js" type="text/javascript" charset="utf-8"></script>
 <script src="../js/schema.js" type="text/javascript" charset="utf-8"></script>
 <script src="../js/theme.js" type="text/javascript" charset="utf-8"></script>
 <script type="text/javascript" src="../js/currentStorage.js"></script>
@@ -40,6 +41,19 @@
                 <p>This saves a backup now and downloads it as a single .json file, named after the department and the date (e.g. "CORbackup 10-23-26 14-30.json"). You will find it in your "Downloads" folder (or wherever your computer is set to save documents); copy it to a thumb drive or network location.</p>
                 <div class="card-actions">
                     <button type="button" class="button" onclick="backupAllData()">Backup All Data</button>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="card-row">
+
+            <div class="card card-full">
+                <div class="card-emoji">&#128230;</div>
+                <h2>Export All Data</h2>
+                <p>This downloads EVERY department and semester saved in this browser, plus your settings, as one .json file (e.g. "Schedulator all departments 10-23-26 14-30.json"). Use it as a complete safety net before big changes, or to move everything to another browser or computer — Restore From Backup imports the whole file at once.</p>
+                <div class="card-actions">
+                    <button type="button" class="button" onclick="exportAllData()">Export All Data</button>
                 </div>
             </div>
 

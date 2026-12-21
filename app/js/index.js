@@ -7,10 +7,10 @@ let yearSelect = document.getElementById('year');
 //window.addEventListener('load', function() {
 document.addEventListener('DOMContentLoaded', function() {
     getCurrentStore();
-    localforage.keys().then(function(keys) {
+    storage.getSettingKeys().then(function(keys) {
         // An array of all the key names.
         console.log("Local forage keys: " + keys);
-        // localforage.getItem('currentStore', function(err, currStore) {
+        // storage.getSetting('currentStore').then(function(currStore) {
         //     console.log("Current Store: " + currStore);
     })
 
@@ -27,7 +27,7 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 function getCurrentStore() {
-    localforage.getItem('currentStore').then(function(savedStore, err) {
+    storage.getSetting('currentStore').then(function(savedStore, err) {
 
         console.log("Current database: " + savedStore);
         if (err) {
@@ -37,6 +37,7 @@ function getCurrentStore() {
         if (savedStore) {
             console.log("Saved Store Name exists: " + savedStore);
             currentStore = openSemesterStore(savedStore);
+            storage.activate(currentStore);
             currentStore.keys().then(function(keys) {
                 // An array of all the key names.
                 console.log("saved store keys: " + keys);
@@ -88,13 +89,13 @@ async function storeData() {
 };
 
 async function setNewStore(newStore, oldStoreName) {
-    // let oldStoreName = await localforage.getItem('currentStore');
+    // let oldStoreName = await storage.getSetting('currentStore');
     console.log(oldStoreName);
     if (!oldStoreName) {
         console.log("Old store name does not exist");
-        await localforage.setItem('currentStore', newStore);
+        await storage.setSetting('currentStore', newStore);
         console.log("New store created: " + newStore);
-        localforage.getItem('currentStore').then(function(savedStore, err) {
+        storage.getSetting('currentStore').then(function(savedStore, err) {
             console.log("value: " + savedStore);
         });
         window.location.href = "./app/html/faculty.html";
@@ -114,8 +115,9 @@ async function setNewStore(newStore, oldStoreName) {
         //Make the new semester the active store before anything else: every page resolves its
         //store from this saved key, so if it were still on the previous department the user
         //would see that department's data.
-        await localforage.setItem('currentStore', newStore);
+        await storage.setSetting('currentStore', newStore);
         currentStore = openSemesterStore(newStore);
+        storage.activate(currentStore);
 
         let keys = await currentStore.keys();
         console.log("New store keys: " + keys);

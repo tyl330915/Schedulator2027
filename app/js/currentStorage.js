@@ -10,6 +10,7 @@ const MIGRATION_FLAG = '_sectionNumberingMigrated';
 async function openCurrentStore(name) {
     currStore = name;
     currentStore = openSemesterStore(name);
+    storage.activate(currentStore);
 
     let semesterEl = document.getElementById('currentSemester');
     if (semesterEl) {
@@ -172,7 +173,7 @@ async function migrateSemesterDataIfNeeded(store, storeName) {
 }
 
 async function setCurrentStore() {
-    currStore = await localforage.getItem('currentStore');
+    currStore = await storage.getSetting('currentStore');
     console.log("value: " + currStore);
 
     if (currStore) {
@@ -195,7 +196,7 @@ async function setCurrentStore() {
 //(each of which resolves its store from the saved `currentStore` key) keeps showing the
 //department the user picked instead of the one they came from.
 async function switchCurrentStore(name) {
-    await localforage.setItem('currentStore', name);
+    await storage.setSetting('currentStore', name);
     return openCurrentStore(name);
 }
 

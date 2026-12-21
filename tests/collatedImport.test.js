@@ -46,6 +46,7 @@ const sandbox = {
     console: console
 };
 vm.createContext(sandbox);
+vm.runInContext(fs.readFileSync(path.join(root, 'app/js/storage.js'), 'utf8'), sandbox, { filename: 'storage.js' });
 vm.runInContext(fs.readFileSync(path.join(root, 'app/js/schema.js'), 'utf8'), sandbox, { filename: 'schema.js' });
 
 let failures = 0;

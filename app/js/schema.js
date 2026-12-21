@@ -416,83 +416,10 @@ function showToast(message, type) {
     }, 3500);
 }
 
-//THE ONE STORE ACCESSOR. Returns a localforage instance whose getItem/setItem keep an
-//in-memory cache (normalized once on first read) and write straight through to storage.
+//THE ONE STORE ACCESSOR. Delegates to storage.js (the single storage layer) and keeps the
+//schema normalization applied on every read/write; `normalizeByKey` is defined above.
 function openSemesterStore(name) {
-    const instance = localforage.createInstance({ name: name });
-    const cache = {};
-
-    //localforage OVERWRITES an instance's getItem/setItem with the raw driver methods the moment
-    //the driver finishes initialising (setDriver -> extendSelfWithDriver -> _extend). That would
-    //silently discard the normalising wrappers below, leaving getItem to return the raw value
-    //(e.g. null for a missing key instead of []). So install the wrappers only once the driver is
-    //ready, capturing the raw methods at that point. Before then localforage's own method stubs
-    //queue every call and route it through these wrappers as soon as the driver is ready anyway.
-    instance.ready().then(function() {
-        const rawGet = instance.getItem.bind(instance);
-        const rawSet = instance.setItem.bind(instance);
-
-        instance.getItem = function(key, cb) {
-            const read = function(resolve, reject) {
-                try {
-                    if (cache.hasOwnProperty(key)) {
-                        resolve(cache[key]);
-                    } else {
-                        rawGet(key).then(function(value) {
-                            cache[key] = normalizeByKey(key, value);
-                            resolve(cache[key]);
-                        }).catch(reject);
-                    }
-                } catch (e) {
-                    reject(e);
-                }
-            };
-            if (cb) {
-                try {
-                    read(
-                        function(value) { cb(null, value); },
-                        function(err) {
-                            if (err) console.log(err);
-                            cb(err);
-                        }
-                    );
-                } catch (e) {
-                    console.log(e);
-                    cb(e);
-                }
-            } else {
-                return new Promise(read);
-            }
-        };
-
-        instance.setItem = function(key, value, cb) {
-            const flush = function() {
-                cache[key] = normalizeByKey(key, value);
-                return rawSet(key, cache[key]);
-            };
-            if (cb) {
-                flush().then(
-                    function(saved) { cb(null, saved); },
-                    function(err) {
-                        console.log(err);
-                        cb(err);
-                    }
-                );
-            } else {
-                return flush();
-            }
-        };
-    });
-
-    instance.clearCache = function(key) {
-        if (key) {
-            delete cache[key];
-        } else {
-            for (var k in cache) { delete cache[k]; }
-        }
-    };
-
-    return instance;
+    return storage.openSemesterStore(name, normalizeByKey);
 }
 
 /* ---------- Auto-backups ----------

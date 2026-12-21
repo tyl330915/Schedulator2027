@@ -138,7 +138,7 @@ function tableToCSV(tableName, name, filename) {
         let formattedDate = (date.getMonth() + 1) + '.' + date.getDate() + '.' + date.getFullYear() + ' ' + date.getHours() + date.getMinutes();
         console.log(formattedDate);
 
-        localforage.getItem('currentStore').then(function(savedStore, err) {
+        storage.getSetting('currentStore').then(function(savedStore, err) {
             console.log("value: " + savedStore);
             if (err) {
                 console.log('Error: ' + err);
@@ -183,7 +183,7 @@ function tableToCSV(tableName, name, filename) {
 
 async function backupStoreName() {
     try {
-        return await localforage.getItem('currentStore');
+        return await storage.getSetting('currentStore');
     } catch (err) {
         return currStore;
     }
@@ -320,6 +320,33 @@ async function backupAllData() {
     } catch (err) {
         console.error(err);
         showToast('Could not create the backup.', 'error');
+    }
+}
+
+//"Export All Data": download EVERY department/semester store in this browser plus settings as
+//one collated .json file — the same format Restore From Backup imports in a single step.
+async function exportAllData() {
+    try {
+        let payload = await storage.exportAll();
+        let count = Object.keys(payload.stores || {}).length;
+        if (count === 0) {
+            showToast('No department data found in this browser to export.', 'error');
+            return;
+        }
+        let stamp = backupStampFromIso(backupIsoKey(new Date()));
+        let blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        let url = URL.createObjectURL(blob);
+        let link = document.createElement('a');
+        link.href = url;
+        link.download = 'Schedulator all departments ' + stamp + '.json';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(function() { URL.revokeObjectURL(url); }, 0);
+        showToast('Exported ' + count + ' department' + (count === 1 ? '' : 's') + ' to one file.', 'success');
+    } catch (err) {
+        console.error(err);
+        showToast('Could not export all data.', 'error');
     }
 }
 
