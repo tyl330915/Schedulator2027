@@ -1,0 +1,19 @@
+name = "schedulator-backup"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "schedulator-db"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+[[r2_buckets]]
+binding = "BACKUPS"
+bucket_name = "schedulator-backups"
+
+[triggers]
+crons = ["0 7 * * *"]
+
+[vars]
+# Set a Slack/Discord/other webhook URL to be alerted when a backup run fails.
+# ALERT_WEBHOOK_URL = "https://hooks.example.com/..."

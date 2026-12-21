@@ -1,0 +1,17 @@
+{
+  "name": "schedulator2027",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Schedulator scheduling app with Cloudflare Pages Functions + D1",
+  "scripts": {
+    "test": "node tests/report.countClasses.test.js && node tests/collatedImport.test.js && node tests/sectionNumbers.helpers.test.js && node tests/courseReduceSection.test.js && node tests/facultyOrphanCleanup.test.js && node tests/storage.test.js && node tests/backend.api.test.js && node tests/backupWorker.test.js",
+    "cf:dev": "wrangler pages dev .",
+    "cf:migrate:local": "wrangler d1 migrations apply schedulator-db --local",
+    "cf:migrate:remote": "wrangler d1 migrations apply schedulator-db --remote",
+    "cf:deploy": "wrangler pages deploy .",
+    "cf:backup:deploy": "wrangler deploy -c workers/backup/wrangler.toml"
+  },
+  "devDependencies": {
+    "wrangler": "^4.176.0"
+  }
+}
