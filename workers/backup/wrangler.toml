@@ -5,7 +5,7 @@ compatibility_date = "2025-01-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "schedulator-db"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "c480c384-fe12-423a-884b-2edd3a328cd0"
 
 [[r2_buckets]]
 binding = "BACKUPS"
